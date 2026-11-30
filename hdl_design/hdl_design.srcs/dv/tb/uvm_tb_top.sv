@@ -61,10 +61,23 @@ module uvm_tb_top ();
         .arst_n(i_reset_if.bit_driven)
     );
 
+    dac5311_if i_dacp_if (
+        .syncb(DUT.sinegen_dacp_syncb),
+        .sclk (DUT.sinegen_dacp_sysclk),
+        .din  (DUT.sinegen_dinp)
+    );
+    dac5311_if i_dacn_if (
+        .syncb(DUT.sinegen_dacn_syncb),
+        .sclk (DUT.sinegen_dacn_sysclk),
+        .din  (DUT.sinegen_dinn)
+    );
+
     initial begin
         cfg = new("tb_top_cfg");
         cfg.vif_adc_spi = i_adc_spi_if;
         cfg.vif_dac_spi = i_dac_spi_if;
+        cfg.vif_dacp    = i_dacp_if;
+        cfg.vif_dacn    = i_dacn_if;
         cfg.vif_reset   = i_reset_if;
         cfg.vif_clk     = i_clk_if;
         cfg.vif_status  = i_status_if;

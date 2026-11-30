@@ -20,10 +20,14 @@ package base_test_pkg;
     import spi_agent_pkg::*;
     import chip_regs_dv_pkg::*;
     import spi_env_pkg::*;
-    import dac_ref_model_pkg::*;
+    import dac_ref_model_pkg::dac_ref_model;
+    import dac_ref_model_pkg::dac_gen_param_t;
+    import dac_ref_model_pkg::dac_channel_e;
+    import dac5311_agent_pkg::*;
 
     `include "adc_reg_subscriber.svh"
     `include "dac_reg_subscriber.svh"
+    `include "dac_output_subscriber.svh"
 
     `include "tb_top_cfg.svh"
     `include "base_test_cfg.svh"
