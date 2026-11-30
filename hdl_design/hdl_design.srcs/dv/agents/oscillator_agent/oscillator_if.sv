@@ -40,16 +40,6 @@ interface oscillator_if;
         delay_ns = (1e9 / (frequency * 2.0));
         clk_enable_driven = 1;
         frequency_driven = frequency;
-        fork
-            begin
-                while (clk_enable_driven) begin
-                    #(delay_ns);
-                    if (clk_enable_driven)
-                        clk_driven = !clk_driven;
-                end
-                clk_driven = disabled_state_driven;
-            end
-        join_none
     endtask
 
     // Function: stop_clock
@@ -99,6 +89,20 @@ interface oscillator_if;
             clk_enable_observed <= 1;
         end
         time_0 <= time_1;
+    end
+
+    // Runs in the interface, not under the sequence that called start_clock.
+    // A fork there is killed when that sequence ends, which stops the clock.
+    initial begin
+        forever begin
+            if (clk_enable_driven && delay_ns > 0) begin
+                #(delay_ns);
+                if (clk_enable_driven)
+                    clk_driven = !clk_driven;
+            end
+            else
+                #1ns;
+        end
     end
 
     initial begin

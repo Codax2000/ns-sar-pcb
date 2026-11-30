@@ -6,5 +6,6 @@ package tests_pkg;
     import base_test_pkg::*;
 
     `include "reg_test_lib.svh"
-    
+    `include "dac_freq_change_test.svh"
+
 endpackage
