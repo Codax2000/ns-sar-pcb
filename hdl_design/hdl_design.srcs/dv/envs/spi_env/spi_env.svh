@@ -63,6 +63,7 @@ class spi_env #(
         m_spi_agent = spi_agent::type_id::create("m_spi_agent", this);
         m_packet_splitter = spi_packet_splitter::type_id::create("m_packet_splitter", this);
         m_interposer = spi_reg_subscriber::type_id::create("m_interposer", this);
+        m_interposer.m_splitter = m_packet_splitter;
         m_predictor = uvm_reg_predictor #(spi_packet)::type_id::create("m_predictor", this);    
         m_adapter = reg2spi_adapter::type_id::create("adapter", this);
         

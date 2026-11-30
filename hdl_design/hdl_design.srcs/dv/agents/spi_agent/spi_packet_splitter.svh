@@ -1,9 +1,16 @@
+// Pending write for one double-buffered SPI address.
+typedef struct {
+    bit        is_updated;
+    bit [15:0] data;
+} spi_buffered_write_s;
+
 /**
  * Class: spi_packet_splitter
  *
  * A UVM subscriber that receives <spi_packet> transactions and provides
  * an analysis export that can be connected to RAL components such as
- * uvm_reg_predictor. 
+ * uvm_reg_predictor. Writes to a registered double-buffered address are
+ * held here until the subscriber commits them.
  */
 class spi_packet_splitter extends uvm_subscriber #(spi_packet);
 
@@ -18,6 +25,17 @@ class spi_packet_splitter extends uvm_subscriber #(spi_packet);
      * single bus operation in the case of a burst transaction.
      */
     uvm_analysis_port #(spi_packet) ap;
+
+    // SPI word address -> pending write. A key exists only after registration.
+    spi_buffered_write_s buffered_register[int];
+
+    // address is the 15-bit SPI word address to hold until the subscriber commits it.
+    virtual function void add_double_buffered_register(int address);
+        spi_buffered_write_s slot;
+        slot.is_updated = 0;
+        slot.data = '0;
+        buffered_register[address] = slot;
+    endfunction
 
     function new(string name = "spi_packet_splitter",
                  uvm_component parent = null);
@@ -82,7 +100,14 @@ class spi_packet_splitter extends uvm_subscriber #(spi_packet);
             current.miso.push_back(t_clone.miso.pop_front());
             current.miso.push_back(t_clone.miso.pop_front());
 
-            ap.write(current);
+            if (!rd_en && buffered_register.exists(address)) begin
+                spi_buffered_write_s slot;
+                slot.data = {current.mosi[2], current.mosi[3]};
+                slot.is_updated = 1;
+                buffered_register[address] = slot;
+            end
+            else
+                ap.write(current);
 
             address++; // Increment word address for subsequent transaction in the burst
         end
