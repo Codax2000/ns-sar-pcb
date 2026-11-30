@@ -44,11 +44,13 @@ class spi_monitor extends uvm_monitor;
 
         bit_counter = 7;
 
+        // The SCL/MOSI output ports do not read back here. Sample the
+        // nets the driver assigns; CS is low only while those are driven.
         while (!vif.csb) begin
-            @(posedge vif.scl or posedge vif.csb);
+            @(posedge vif.scl_int or posedge vif.csb);
             if (!vif.csb)
-                mosi_byte[bit_counter] = vif.mosi;
-            @(negedge vif.scl or posedge vif.csb);
+                mosi_byte[bit_counter] = vif.mosi_int;
+            @(negedge vif.scl_int or posedge vif.csb);
             if (!vif.csb)
                 miso_byte[bit_counter] = vif.miso;
             if (bit_counter == 0) begin

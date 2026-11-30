@@ -10,7 +10,6 @@ class dac_reg_subscriber extends spi_reg_subscriber;
     localparam int CLK_DIV_ADDR       = 3;
     localparam int STATUS_ADDR        = 4;
     localparam int FREQUENCY_ADDR     = 5;
-    localparam int ENABLE_ADDR        = 6;
 
     dac_regs regmodel;
 
@@ -43,14 +42,5 @@ class dac_reg_subscriber extends spi_reg_subscriber;
         super.update_double_buffered_register();
         void'(regmodel.STATUS.dsm_locked.predict(locked));
     endfunction
-
-    // t is one split SPI word. A write to ENABLE commits the buffered registers.
-    virtual function void write(spi_packet t);
-        bit [14:0] address;
-        address = {t.mosi[0][6:0], t.mosi[1]};
-        if (!t.mosi[0][7] && (address == ENABLE_ADDR))
-            update_double_buffered_register();
-        super.write(t);
-    endfunction : write
 
 endclass : dac_reg_subscriber

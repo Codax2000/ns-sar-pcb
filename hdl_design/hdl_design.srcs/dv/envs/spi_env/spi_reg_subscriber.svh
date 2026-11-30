@@ -17,10 +17,13 @@ class spi_reg_subscriber extends uvm_subscriber #(spi_packet);
     spi_packet_splitter m_splitter;
 
     uvm_analysis_port #(spi_packet) reg_analysis_port;
+    // Written after the predictor, so listeners see the updated mirror.
+    uvm_analysis_port #(spi_packet) committed_ap;
 
     function new(string name = "spi_reg_subscriber", uvm_component parent = null);
         super.new(name, parent);
         reg_analysis_port = new("reg_analysis_port", this);
+        committed_ap = new("committed_ap", this);
     endfunction : new
 
     virtual function void build_phase(uvm_phase phase);
@@ -49,8 +52,9 @@ class spi_reg_subscriber extends uvm_subscriber #(spi_packet);
     endfunction
 
     virtual function void write(spi_packet t);
-        // Default action: pass-through to register predictor
+        update_double_buffered_register();
         reg_analysis_port.write(t);
+        committed_ap.write(t);
     endfunction : write
 
 endclass : spi_reg_subscriber

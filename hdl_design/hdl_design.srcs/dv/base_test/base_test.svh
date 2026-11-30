@@ -105,8 +105,7 @@ class base_test extends uvm_test;
         m_dacn_agent.monitor.mon_analysis_port.connect(m_dac_output.analysis_export);
         m_dac_ref.regmodel = m_dac_spi_env.regmodel;
         m_dac_scoreboard.predictor = m_dac_ref;
-        // After the reg subscriber, so the mirror is committed before set_param.
-        m_dac_spi_env.m_packet_splitter.ap.connect(m_dac_ref.analysis_export);
+        m_dac_spi_env.m_interposer.committed_ap.connect(m_dac_ref.analysis_export);
         m_dacp_agent.monitor.mon_analysis_port.connect(m_dac_scoreboard.analysis_export);
         m_dacn_agent.monitor.mon_analysis_port.connect(m_dac_scoreboard.analysis_export);
     endfunction

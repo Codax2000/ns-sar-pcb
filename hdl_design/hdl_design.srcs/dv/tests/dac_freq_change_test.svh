@@ -28,6 +28,7 @@ class dac_freq_change_test extends base_test;
         regmodel.DAC.ENABLE.write(status, 16'h000F);
         if (status != UVM_IS_OK)
             `uvm_error(get_type_name(), "ENABLE write failed")
+        m_dac_ref.apply_committed();
     endtask
 
     // n is how many compared samples to wait for, counting both channels.

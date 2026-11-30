@@ -47,7 +47,7 @@ class dac_ref_subscriber extends uvm_subscriber #(spi_packet);
         clk_period = $time - t0;
     endtask
 
-    // t is one split SPI word. A write to ENABLE is the buffer commit.
+    // t is one split SPI word, after the mirror has been updated.
     virtual function void write(spi_packet t);
         bit [14:0] address;
         address = {t.mosi[0][6:0], t.mosi[1]};
@@ -82,7 +82,7 @@ class dac_ref_subscriber extends uvm_subscriber #(spi_packet);
         return 1;
     endfunction
 
-    local function void apply_committed();
+    function void apply_committed();
         load(dac_ref_model_pkg::DACP);
         load(dac_ref_model_pkg::DACN);
         model.get_reset(dac_ref_model_pkg::DACP);

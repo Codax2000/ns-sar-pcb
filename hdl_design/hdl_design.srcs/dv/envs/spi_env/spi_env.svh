@@ -80,6 +80,7 @@ class spi_env #(
         m_predictor.adapter = m_adapter;
 
         regmodel.default_map.set_sequencer(m_spi_agent.sequencer, m_adapter);
+        regmodel.default_map.set_auto_predict(1);
         `uvm_info(
             get_full_name(),
             $sformatf("%s", m_spi_agent.sequencer.sprint()),
