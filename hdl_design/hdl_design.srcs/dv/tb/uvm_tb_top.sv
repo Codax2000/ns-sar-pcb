@@ -46,6 +46,7 @@ module uvm_tb_top ();
 
     assign i_clk_if.clk_observed = i_clk_if.clk_driven;
     assign i_reset_if.bit_observed = i_reset_if.bit_driven;
+    assign i_status_if.sys_clk = i_clk_if.clk_driven;
 
     status_if i_status_if ();
 

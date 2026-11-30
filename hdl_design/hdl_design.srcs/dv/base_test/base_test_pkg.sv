@@ -28,6 +28,8 @@ package base_test_pkg;
     `include "adc_reg_subscriber.svh"
     `include "dac_reg_subscriber.svh"
     `include "dac_output_subscriber.svh"
+    `include "dac_ref_subscriber.svh"
+    `include "dac_scoreboard.svh"
 
     `include "tb_top_cfg.svh"
     `include "base_test_cfg.svh"
