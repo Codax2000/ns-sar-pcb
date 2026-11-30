@@ -36,26 +36,13 @@ class oscillator_single_packet_seq extends uvm_sequence #(oscillator_packet);
         super.new(name);
     endfunction
 
+    // randomize() needs a SAT solver, which this build does not have.
     virtual task body();
-        uvm_object tmp_pkt;
-
-        tmp_pkt = uvm_factory::get().create_object_by_type(
-            oscillator_packet::get_type(),
-            get_full_name(),
-            "pkt"
-        );
-
-        if (! $cast(pkt, tmp_pkt))
-            `uvm_fatal(get_full_name(), $sformatf("Illegal packet type created: tmp_pkt=%s", tmp_pkt.sprint()))
-
-        pkt.randomize() with {
-            enabled == pkt_enabled;
-            frequency_int == pkt_frequency;
-            disabled_state == pkt_disabled_state;
-        };
-        
-        `uvm_info(get_full_name(), $sformatf("New oscillator sequence: %s", pkt.sprint()), UVM_DEBUG)
-
+        pkt = oscillator_packet::type_id::create("pkt");
+        pkt.enabled = pkt_enabled;
+        pkt.frequency_int = pkt_frequency;
+        pkt.frequency = real'(pkt_frequency);
+        pkt.disabled_state = pkt_disabled_state;
         start_item(pkt);
         finish_item(pkt);
     endtask
