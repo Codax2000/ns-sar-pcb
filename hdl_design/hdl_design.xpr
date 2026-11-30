@@ -249,6 +249,11 @@
     </FileSet>
     <FileSet Name="tb_top" Type="SimulationSrcs" RelSrcDir="$PSRCDIR/tb_top" RelGenDir="$PGENDIR/tb_top">
       <Filter Type="Srcs"/>
+      <File Path="$PSRCDIR/dv/models/dac_ref_model_pkg.sv">
+        <FileInfo>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
       <Config>
         <Option Name="DesignMode" Val="RTL"/>
         <Option Name="TopModule" Val="uvm_tb_top"/>
@@ -259,6 +264,7 @@
         <Option Name="VerilogDir" Val="$PSRCDIR/dv/base_test"/>
         <Option Name="VerilogDir" Val="$PSRCDIR/dv/envs/reg_env"/>
         <Option Name="VerilogDir" Val="$PSRCDIR/dv/envs/spi_env"/>
+        <Option Name="VerilogDir" Val="$PSRCDIR/dv/models"/>
         <Option Name="TransportPathDelay" Val="0"/>
         <Option Name="TransportIntDelay" Val="0"/>
         <Option Name="SelectedSimModel" Val="rtl"/>

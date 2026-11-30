@@ -20,6 +20,7 @@ package base_test_pkg;
     import spi_agent_pkg::*;
     import chip_regs_dv_pkg::*;
     import spi_env_pkg::*;
+    import dac_ref_model_pkg::*;
 
     `include "adc_reg_subscriber.svh"
     `include "dac_reg_subscriber.svh"
