@@ -30,7 +30,8 @@ class spi_packet_splitter extends uvm_subscriber #(spi_packet);
      *
      * Receives a <spi_packet> transaction from the analysis port.
      * Splits the incoming packet into 1-byte values so that the register
-     * adapter can deal with it easily.
+     * adapter can deal with it easily. Fewer than 4 MOSI or MISO bytes
+     * raises uvm_error.
      *
      * Parameters:
      *   t - The spi_packet transaction.
@@ -43,42 +44,47 @@ class spi_packet_splitter extends uvm_subscriber #(spi_packet);
         bit rd_en;
         spi_packet t_clone;
 
-        if (t.mosi.size() >= 4 && t.miso.size() >= 4) begin
-            // Clone original packet so we don't modify it directly in-place
-            if (!$cast(t_clone, t.clone())) begin
-                `uvm_fatal("spi_packet_splitter", "Failed to cast cloned packet")
-            end
+        if (t.mosi.size() < 4 || t.miso.size() < 4) begin
+            `uvm_error("spi_packet_splitter", $sformatf(
+                "SPI packet has %0d MOSI bytes and %0d MISO bytes; at least 4 of each are required",
+                t.mosi.size(), t.miso.size()))
+            return;
+        end
 
-            mosi0 = t_clone.mosi.pop_front();
-            mosi1 = t_clone.mosi.pop_front();
-            miso0 = t_clone.miso.pop_front();
-            miso1 = t_clone.miso.pop_front();
+        // Clone original packet so we don't modify it directly in-place
+        if (!$cast(t_clone, t.clone())) begin
+            `uvm_fatal("spi_packet_splitter", "Failed to cast cloned packet")
+        end
 
-            rd_en = mosi0[7];
-            address[14:0] = {mosi0[6:0], mosi1};
+        mosi0 = t_clone.mosi.pop_front();
+        mosi1 = t_clone.mosi.pop_front();
+        miso0 = t_clone.miso.pop_front();
+        miso1 = t_clone.miso.pop_front();
 
-            while (t_clone.mosi.size() >= 2 && t_clone.miso.size() >= 2) begin
-                current = spi_packet::type_id::create("current_pkt");
-                
-                // Form the header byte for the single transaction
-                current.mosi.push_back({rd_en, address[14:8]});
-                current.mosi.push_back(address[7:0]);
-                
-                // Dummy/empty miso headers
-                current.miso.push_back(miso0);
-                current.miso.push_back(miso1);
+        rd_en = mosi0[7];
+        address[14:0] = {mosi0[6:0], mosi1};
 
-                // Add 16-bit register payload
-                current.mosi.push_back(t_clone.mosi.pop_front());
-                current.mosi.push_back(t_clone.mosi.pop_front());
-                
-                current.miso.push_back(t_clone.miso.pop_front());
-                current.miso.push_back(t_clone.miso.pop_front());
-                
-                ap.write(current);
+        while (t_clone.mosi.size() >= 2 && t_clone.miso.size() >= 2) begin
+            current = spi_packet::type_id::create("current_pkt");
 
-                address++; // Increment word address for subsequent transaction in the burst
-            end
+            // Form the header byte for the single transaction
+            current.mosi.push_back({rd_en, address[14:8]});
+            current.mosi.push_back(address[7:0]);
+
+            // Dummy/empty miso headers
+            current.miso.push_back(miso0);
+            current.miso.push_back(miso1);
+
+            // Add 16-bit register payload
+            current.mosi.push_back(t_clone.mosi.pop_front());
+            current.mosi.push_back(t_clone.mosi.pop_front());
+
+            current.miso.push_back(t_clone.miso.pop_front());
+            current.miso.push_back(t_clone.miso.pop_front());
+
+            ap.write(current);
+
+            address++; // Increment word address for subsequent transaction in the burst
         end
     endfunction : write
 
