@@ -4,6 +4,7 @@ scripts/__pycache__/
 
 # Cocotb / Verilator build products (scripts/hdl_sim).
 scripts/hdl_sim/sim_build/
+uvm_build/
 scripts/hdl_sim/results.xml
 scripts/hdl_sim/dump.vcd
 scripts/hdl_sim/dump.fst

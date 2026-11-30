@@ -14,7 +14,7 @@ package chip_regs_dv_pkg;
         endfunction : new
 
         virtual function void build();
-            this.default_map = create_map("reg_map", 0, 2.0, UVM_NO_ENDIAN);
+            this.default_map = create_map("reg_map", 0, 2.0, UVM_LITTLE_ENDIAN);
             this.m_mem = new("m_mem", 16384, 16, "RO");
             this.m_mem.configure(this);
             this.default_map.add_mem(this.m_mem, 0);
@@ -127,7 +127,7 @@ package chip_regs_dv_pkg;
         endfunction : new
 
         virtual function void build();
-            this.default_map = create_map("reg_map", 0, 2, UVM_NO_ENDIAN);
+            this.default_map = create_map("reg_map", 0, 2, UVM_LITTLE_ENDIAN);
             this.ADC_OUTPUT_MEM = adc_regs__ADC_OUTPUT_MEM::type_id::create("ADC_OUTPUT_MEM");
             this.ADC_OUTPUT_MEM.configure(this);
             this.ADC_OUTPUT_MEM.build();
@@ -292,7 +292,7 @@ package chip_regs_dv_pkg;
         endfunction : new
 
         virtual function void build();
-            this.default_map = create_map("reg_map", 0, 2, UVM_NO_ENDIAN);
+            this.default_map = create_map("reg_map", 0, 2, UVM_LITTLE_ENDIAN);
             this.AC_CONFIG = dac_regs__AC_CONFIG_wbuffer_trigger_9caa3f2d::type_id::create("AC_CONFIG");
             this.AC_CONFIG.configure(this);
 
@@ -342,7 +342,7 @@ package chip_regs_dv_pkg;
         endfunction : new
 
         virtual function void build();
-            this.default_map = create_map("reg_map", 0, 2, UVM_NO_ENDIAN);
+            this.default_map = create_map("reg_map", 0, 2, UVM_LITTLE_ENDIAN);
             this.ADC = adc_regs::type_id::create("ADC");
             this.ADC.configure(this);
             this.ADC.build();

@@ -22,9 +22,12 @@ module uvm_tb_top ();
     wire mosi;
     wire miso;
 
+    // Open-source sim does not model pulldown. x-assign 0 idles undriven nets.
+`ifndef VERILATOR
     pulldown pd_scl (scl );
     pulldown pd_mosi(mosi);
     pulldown pd_miso(miso);
+`endif
 
     bit_bus_if #(.WIDTH(1)) i_reset_if     ();
     oscillator_if           i_clk_if       ();
