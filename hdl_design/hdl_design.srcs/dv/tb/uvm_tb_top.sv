@@ -22,32 +22,25 @@ module uvm_tb_top ();
     wire mosi;
     wire miso;
 
-    // Open-source sim does not model pulldown. x-assign 0 idles undriven nets.
-`ifndef VERILATOR
-    pulldown pd_scl (scl );
-    pulldown pd_mosi(mosi);
-    pulldown pd_miso(miso);
-`endif
-
     bit_bus_if #(.WIDTH(1)) i_reset_if     ();
     oscillator_if           i_clk_if       ();
-    spi_if i_dac_spi_if   (
+    spi_if i_dac_spi_if (
         .csb (dac_csb),
-        .scl (scl),
-        .mosi(mosi),
-        .miso(miso),
-        .mon_csb (1'b1),
-        .mon_scl (1'b0),
-        .mon_mosi(1'b0)
+        .scl,
+        .mosi,
+        .miso,
+        .mon_csb (dac_csb),
+        .mon_scl (scl),
+        .mon_mosi(mosi)
     );
-    spi_if                  i_adc_spi_if   (
+    spi_if i_adc_spi_if (
         .csb (adc_csb),
-        .scl (scl),
-        .mosi(mosi),
-        .miso(miso),
-        .mon_csb (1'b1),
-        .mon_scl (1'b0),
-        .mon_mosi(1'b0)
+        .scl,
+        .mosi,
+        .miso,
+        .mon_csb (adc_csb),
+        .mon_scl (scl),
+        .mon_mosi(mosi)
     );
 
     assign i_clk_if.clk_observed = i_clk_if.clk_driven;
