@@ -48,19 +48,11 @@ class oscillator_single_packet_seq extends uvm_sequence #(oscillator_packet);
         if (! $cast(pkt, tmp_pkt))
             `uvm_fatal(get_full_name(), $sformatf("Illegal packet type created: tmp_pkt=%s", tmp_pkt.sprint()))
 
-        // No SAT solver here, so randomize() leaves the clock off.
-`ifdef VERILATOR
-        pkt.enabled = pkt_enabled;
-        pkt.frequency_int = pkt_frequency;
-        pkt.frequency = real'(pkt_frequency);
-        pkt.disabled_state = pkt_disabled_state;
-`else
         pkt.randomize() with {
             enabled == pkt_enabled;
             frequency_int == pkt_frequency;
             disabled_state == pkt_disabled_state;
         };
-`endif
 
         `uvm_info(get_full_name(), $sformatf("New oscillator sequence: %s", pkt.sprint()), UVM_DEBUG)
 
