@@ -11,7 +11,7 @@ VERILATOR    ?= verilator
 
 HDL   := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 DV_F  := $(HDL)/hdl_design.srcs/dv/dv_filelist.f
-RTL_F := $(HDL)/rtl_files.f
+RTL_F := $(HDL)/hdl_design.srcs/rtl/rtl_files.f
 BUILD := $(HDL)/hdl_design.sim
 
 # Source paths in a file list, relative to hdl_design/.

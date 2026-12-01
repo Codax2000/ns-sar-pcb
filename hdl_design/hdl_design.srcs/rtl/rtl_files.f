@@ -1,7 +1,7 @@
 # RTL sources. Paths are relative to hdl_design/.
 # From that directory:
-#   verilator -f rtl_files.f
-#   xvlog -f rtl_files.f
+#   verilator -f hdl_design.srcs/rtl/rtl_files.f
+#   xvlog -f hdl_design.srcs/rtl/rtl_files.f
 
 hdl_design.srcs/rtl/posedge_detector.sv
 hdl_design.srcs/rtl/registers/sync_nstage.sv
