@@ -21,7 +21,7 @@ from models.fp_array import FixedPointArray
 
 
 class TestCordic:
-    """Tests cosine across all four quadrants."""
+    """Tests sine across all four quadrants."""
 
     def _angles(self, phase: np.ndarray) -> FixedPointArray:
         """Return phase as signed (16, 16) with the same 16 bits."""
@@ -30,7 +30,7 @@ class TestCordic:
         return FixedPointArray.from_mantissas(signed, 16, 16)
 
     def _cosine_tolerance(self, magnitude: int) -> float:
-        """Return the absolute cosine tolerance for this starting x."""
+        """Return the absolute sine tolerance for this starting x."""
         # Half a step of angle error per iteration, plus one step per
         # shifted add, each grown by at most the rotation lengthening.
         angle_lsb = 2.0 * math.pi / (1 << 16)
@@ -88,11 +88,11 @@ class TestCordic:
         phases = np.array([0, 16384, 32768, 49152], dtype=np.uint16)
         angles = self._angles(phases)
         scales = np.full(phases.shape, 15, dtype=np.uint8)
-        cosine = cordic_rotate(scales, angles)
+        sine = cordic_rotate(scales, angles)
         initial = int(_get_initial_vector(np.array([15]))[0])
-        expected = initial * CORDIC_GAIN * np.array([1.0, 0.0, -1.0, 0.0])
+        expected = initial * CORDIC_GAIN * np.array([0.0, 1.0, 0.0, -1.0])
         np.testing.assert_allclose(
-            cosine.get_mantissas().astype(float),
+            sine.get_mantissas().astype(float),
             expected,
             atol=self._cosine_tolerance(initial),
         )
@@ -157,14 +157,14 @@ class TestCordic:
         assert int(np.max(values)) <= (1 << 15) - 1
         assert int(np.max(np.abs(values))) == 32766
 
-    def test_cosine_at_every_phase(self) -> None:
-        """Tests cosine at every phase for amplitude scale 15."""
+    def test_sine_at_every_phase(self) -> None:
+        """Tests sine at every phase for amplitude scale 15."""
         phases = np.arange(1 << 16, dtype=np.uint16)
-        cosine = cordic_rotate(15, self._angles(phases))
+        sine = cordic_rotate(15, self._angles(phases))
         turns = phases.astype(float) * (2.0 * math.pi / (1 << 16))
         initial = int(_get_initial_vector(np.array([15]))[0])
-        ideal = initial * CORDIC_GAIN * np.cos(turns)
-        values = np.reshape(cosine.get_mantissas(), -1).astype(float)
+        ideal = initial * CORDIC_GAIN * np.sin(turns)
+        values = np.reshape(sine.get_mantissas(), -1).astype(float)
         np.testing.assert_allclose(
             values, ideal, atol=self._cosine_tolerance(initial)
         )

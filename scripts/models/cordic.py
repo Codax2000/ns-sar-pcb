@@ -1,4 +1,4 @@
-"""Rotation-mode CORDIC that returns a scaled cosine.
+"""Rotation-mode CORDIC that returns a scaled sine.
 """
 
 from __future__ import annotations
@@ -118,7 +118,7 @@ def _check_shapes(
 def cordic_rotate(
     magnitudes: int | np.ndarray, angles: FixedPointArray
 ) -> FixedPointArray:
-    """Return ``magnitudes / 15 * cos(angles)`` as a FixedPointArray.
+    """Return ``magnitudes / 15 * sin(angles)`` as a FixedPointArray.
 
     Parameters
     ----------
@@ -131,7 +131,8 @@ def cordic_rotate(
     Returns
     -------
     FixedPointArray
-        Cosine in signed Q1.15, quantization ``(16, 15)``.
+        Sine in signed Q1.15, quantization ``(16, 15)``. The HDL
+        rotator drives the DAC from this same ``y`` output.
 
     Raises
     ------
@@ -222,27 +223,27 @@ def _calculate_directions(remaining_angles: FixedPointArray) -> np.ndarray:
 
 
 def main() -> None:
-    """Plot cosine for scale 15 against the ideal value."""
+    """Plot sine for scale 15 against the ideal value."""
     import matplotlib.pyplot as plt
 
     # simulation testcase: phase = 0x0710, scale = 8
     phase = FixedPointArray.from_mantissas(0x0710, 16, 16)
     scale = 8
-    cosine = cordic_rotate(scale, phase)
+    sine = cordic_rotate(scale, phase)
 
     phases = np.arange(1 << 16, dtype=np.uint16)
     signed = phases.astype(np.int16).astype(np.int64)
     angles = FixedPointArray.from_mantissas(signed, 16, 16)
-    cosine = cordic_rotate(15, angles)
+    sine = cordic_rotate(15, angles)
     turns = phases.astype(float) * (2.0 * math.pi / (1 << 16))
-    output = np.reshape(cosine.to_float(), -1)
+    output = np.reshape(sine.to_float(), -1)
     initial = int(_get_initial_vector(np.array([15]))[0])
-    ideal = (initial / (1 << 15)) * CORDIC_GAIN * np.cos(turns)
+    ideal = (initial / (1 << 15)) * CORDIC_GAIN * np.sin(turns)
     figure, axis = plt.subplots(figsize=(8, 4))
-    axis.plot(turns, output, label="CORDIC cosine")
+    axis.plot(turns, output, label="CORDIC sine")
     axis.plot(turns, ideal, linestyle="--", label="Ideal")
     axis.set_xlabel("Phase (radians; input is a fraction of a turn)")
-    axis.set_ylabel("Cosine")
+    axis.set_ylabel("Sine")
     axis.legend()
     figure.tight_layout()
     figure.savefig("cordic.png")
