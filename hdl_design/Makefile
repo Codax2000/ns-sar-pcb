@@ -1,26 +1,18 @@
-# Verilator UVM testbench. Not used by Vivado.
+# Verilator UVM testbench. Apply scripts/uvm_phase_hopper.patch to UVM first.
 #
-#   make -f scripts/uvm.mk run TEST=reg_rw_test \
+#   make -C hdl_design uvm.sim UVM_TESTNAME=reg_rw_test \
 #     UVM_SV=$UVM_HOME/src/uvm_pkg.sv \
 #     UVM_INC=$UVM_HOME/src \
 #     UVM_DPI=<verilator>/test_regress/t/uvm/v2020_3_2/dpi/uvm_dpi.cc
-#
-# UVM_HOME is https://github.com/verilator/uvm (IEEE 1800.2-2020.3.1)
-# with scripts/uvm_phase_hopper.patch applied. Verilator reuses the
-# forked phase and component handles, so stock UVM drops uvm_end below
-# zero and never calls task phases. The patch passes those handles
-# through a task and a queue. The same patch has a temporary #1us
-# poll of the sequencer arbitration wait; wait() on those ints
-# never blocks, so time stops while the SPI driver is idle.
-# UVM_DPI is Verilator 5.054's matching DPI source
-# (test_regress/t/uvm/v2020_3_2/dpi/uvm_dpi.cc).
 
-VERILATOR ?= verilator
-TEST      ?= base_test
-ROOT      := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
-DV        := $(ROOT)/hdl_design/hdl_design.srcs/dv
-RTL       := $(ROOT)/hdl_design/hdl_design.srcs/rtl
-BUILD     := $(ROOT)/uvm_build
+UVM_TESTNAME ?= base_test
+VERILATOR    ?= verilator
+
+HDL   := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+ROOT  := $(abspath $(HDL)/..)
+DV    := $(HDL)/hdl_design.srcs/dv
+RTL   := $(HDL)/hdl_design.srcs/rtl
+BUILD := $(HDL)/uvm_build
 
 INCDIRS := \
 	+incdir+$(UVM_INC) \
@@ -65,10 +57,10 @@ SRCS := \
 	$(RTL)/chip_top.sv \
 	$(DV)/tb/uvm_tb_top.sv
 
-.PHONY: build run
+.PHONY: uvm.sim clean
 
-build:
-	@test -n "$(UVM_SV)" && test -n "$(UVM_INC)"
+$(BUILD)/uvm_tb: $(SRCS) $(UVM_DPI)
+	@test -n "$(UVM_SV)" && test -n "$(UVM_INC)" && test -n "$(UVM_DPI)"
 	mkdir -p $(BUILD)
 	$(VERILATOR) --binary --timing --vpi -j 1 -O0 -CFLAGS -O0 -Wno-fatal \
 		--x-assign 0 \
@@ -77,5 +69,8 @@ build:
 		-Mdir $(BUILD) -o uvm_tb \
 		$(INCDIRS) $(SRCS) $(UVM_DPI)
 
-run: build
-	$(BUILD)/uvm_tb +UVM_TESTNAME=$(TEST) +UVM_NO_RELNOTES
+uvm.sim: $(BUILD)/uvm_tb
+	$(BUILD)/uvm_tb +UVM_TESTNAME=$(UVM_TESTNAME) +UVM_NO_RELNOTES
+
+clean:
+	rm -rf $(BUILD)

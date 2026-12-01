@@ -19,7 +19,7 @@ UVM_PKG      := ./hdl_design/hdl_design.srcs/dv/chip_top_regs/chip_regs_dv_pkg.s
 ADC_SYNC     := ./hdl_design/hdl_design.srcs/rtl/registers/adc/adc_reg_sync.sv
 C_HEADER     := ./software/firmware/src/registers/chip_top_registers.h
 
-.PHONY: gen clean diagrams doc serve deploy
+.PHONY: gen clean diagrams doc serve deploy uvm.sim
 
 gen: clean
 	@mkdir -p $(DAC_RTL_DIR) $(ADC_RTL_DIR) $(dir $(UVM_PKG)) $(DOCS_IMG_DIR)
@@ -56,6 +56,7 @@ clean:
 	@rm -rf ./scripts/__pycache__
 	@rm -rf ./scripts/models/__pycache__
 	@$(MAKE) -C scripts/hdl_sim clean
+	@$(MAKE) -C hdl_design clean
 	@rm -rf .aider*
 	@echo "[Makefile] Done."
 
@@ -73,6 +74,11 @@ serve:
 
 %.sim:
 	$(MAKE) -C scripts/hdl_sim $*.sim SIM=verilator
+
+# UVM plusarg is UVM_TESTNAME, for example:
+#   make uvm.sim UVM_TESTNAME=reg_rw_test UVM_SV=... UVM_INC=... UVM_DPI=...
+uvm.sim:
+	$(MAKE) -C hdl_design uvm.sim
 
 # Local publish of docs/_build/html to the gh-pages branch.
 deploy:
