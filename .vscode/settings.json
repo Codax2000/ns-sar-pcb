@@ -1,11 +1,9 @@
 {
-    "python.testing.unittestArgs": [
-        "-v",
-        "-s",
-        "./scripts",
-        "-p",
-        "*test*.py"
-    ],
-    "python.testing.pytestEnabled": false,
-    "python.testing.unittestEnabled": true
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestArgs": [
+        "scripts/models",
+        "scripts/hdl_sim"
+    ]
 }

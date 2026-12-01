@@ -35,13 +35,13 @@ Diagram PNGs are generated into `docs/_static/img/` and are not committed. `make
 | Deploy website | `make deploy` | Push `docs/_build/html` to the `gh-pages` branch with `ghp-import`. |
 | Generate register RTL/UVM | `make gen` | Run PeakRDL register generation and redraw diagrams. |
 | Run a model | `uv run python -m models.sinegen_dac` | Run a model from the repo root after `uv sync`. Same form for `models.cordic`, `models.nssar`, `models.fp_array`, `models.fp_logic`, `models.nssar_prototype`, and `models.nssar_test`. `uv run python scripts/models/sinegen_dac.py` works too. |
-| Model unit tests | `uv run python -m unittest models.fp_array models.cordic models.sinegen_dac models.nssar` | Run the unittest cases in the modeling package. |
+| Model tests | `uv run pytest scripts/models` | Run the pytest modules for the fixed-point, CORDIC, DAC, and SAR models. |
 
 
 Python layout under `scripts/`:
 
 - `models/` — fixed-point, CORDIC, sine-generator DAC, and noise-shaping SAR models. `uv sync` installs this package, so `from models.fp_array import ...` works from the repository root.
-- `hdl_sim/` — cocotb + Verilator tests (`test_spi.py`, `tb_test_dac_top.py`).
+- `hdl_sim/` — cocotb + Verilator tests, launched by pytest (`test_spi.py`, `test_chip_top.py`, `test_test_dac_top.py`).
 - `diagrams.py`, `registers.py`, `peakrdl_templates/` — documentation and register tooling
 
 Pushes to `main` that change the docs, Python scripts under `scripts/`, register specifications, or the Python lockfile run [`.github/workflows/docs.yml`](.github/workflows/docs.yml). That workflow regenerates the diagrams, builds the Sphinx site, and publishes `docs/_build/html` to `gh-pages`, which is the branch GitHub Pages already serves. After the workflow is on `main`, the same job can be started by hand with **Actions → Docs → Run workflow**.
