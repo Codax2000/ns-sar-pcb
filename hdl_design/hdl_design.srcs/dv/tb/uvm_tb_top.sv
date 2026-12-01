@@ -21,6 +21,7 @@ module uvm_tb_top ();
     wire scl;
     wire mosi;
     wire miso;
+    pulldown pd_miso(miso);
 
     bit_bus_if #(.WIDTH(1)) i_reset_if     ();
     oscillator_if           i_clk_if       ();
