@@ -27,7 +27,6 @@ INCDIRS := \
 	+incdir+$(DV)/agents/bit_bus_agent \
 	+incdir+$(DV)/agents/oscillator_agent \
 	+incdir+$(DV)/agents/spi_agent \
-	+incdir+$(DV)/agents/dac5311_agent \
 	+incdir+$(DV)/envs/spi_env \
 	+incdir+$(DV)/base_test \
 	+incdir+$(DV)/tests \
@@ -39,14 +38,12 @@ SRCS := \
 	$(DV)/agents/bit_bus_agent/bit_bus_if.sv \
 	$(DV)/agents/oscillator_agent/oscillator_if.sv \
 	$(DV)/agents/spi_agent/spi_if.sv \
-	$(DV)/agents/dac5311_agent/dac5311_if.sv \
 	$(DV)/interfaces/status_if.sv \
 	$(DV)/agents/bit_bus_agent/bit_bus_agent_pkg.sv \
 	$(DV)/agents/oscillator_agent/oscillator_agent_pkg.sv \
 	$(DV)/agents/spi_agent/spi_agent_pkg.sv \
 	$(DV)/chip_top_regs/chip_regs_dv_pkg.sv \
 	$(DV)/models/dac_ref_model_pkg.sv \
-	$(DV)/agents/dac5311_agent/dac5311_agent_pkg.sv \
 	$(DV)/envs/spi_env/spi_env_pkg.sv \
 	$(DV)/base_test/base_test_pkg.sv \
 	$(DV)/tests/tests_pkg.sv \

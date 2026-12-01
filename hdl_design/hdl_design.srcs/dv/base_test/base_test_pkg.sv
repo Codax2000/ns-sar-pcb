@@ -23,7 +23,11 @@ package base_test_pkg;
     import dac_ref_model_pkg::dac_ref_model;
     import dac_ref_model_pkg::dac_gen_param_t;
     import dac_ref_model_pkg::dac_channel_e;
-    import dac5311_agent_pkg::*;
+    import dac_ref_model_pkg::DACP;
+    import dac_ref_model_pkg::DACN;
+
+    `uvm_analysis_imp_decl(_dacp)
+    `uvm_analysis_imp_decl(_dacn)
 
     `include "adc_reg_subscriber.svh"
     `include "dac_reg_subscriber.svh"

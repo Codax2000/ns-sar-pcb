@@ -57,7 +57,7 @@ class dac_ref_subscriber extends uvm_subscriber #(spi_packet);
 
     // channel is DACP or DACN. got is the monitored integer.
     // Returns 1 when expected is the model value to compare.
-    function bit prediction(dac5311_channel_e channel, int got, output int expected);
+    function bit prediction(dac_channel_e channel, int got, output int expected);
         int idx;
         idx = int'(channel);
         if (!armed || !channel_en[idx])

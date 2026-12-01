@@ -35,13 +35,19 @@ module uvm_tb_top ();
         .csb (dac_csb),
         .scl (scl),
         .mosi(mosi),
-        .miso(miso)
+        .miso(miso),
+        .mon_csb (1'b1),
+        .mon_scl (1'b0),
+        .mon_mosi(1'b0)
     );
     spi_if                  i_adc_spi_if   (
         .csb (adc_csb),
         .scl (scl),
         .mosi(mosi),
-        .miso(miso)
+        .miso(miso),
+        .mon_csb (1'b1),
+        .mon_scl (1'b0),
+        .mon_mosi(1'b0)
     );
 
     assign i_clk_if.clk_observed = i_clk_if.clk_driven;
@@ -65,23 +71,26 @@ module uvm_tb_top ();
         .arst_n(i_reset_if.bit_driven)
     );
 
-    dac5311_if i_dacp_if (
-        .syncb(DUT.sinegen_dacp_syncb),
-        .sclk (DUT.sinegen_dacp_sysclk),
-        .din  (DUT.sinegen_dinp)
+    // DAC5311 is SPI: SYNCB is CS, SCLK is the clock, DIN is MOSI.
+    spi_if i_dacp_spi (
+        .miso(1'b0),
+        .mon_csb (DUT.sinegen_dacp_syncb),
+        .mon_scl (DUT.sinegen_dacp_sysclk),
+        .mon_mosi(DUT.sinegen_dinp)
     );
-    dac5311_if i_dacn_if (
-        .syncb(DUT.sinegen_dacn_syncb),
-        .sclk (DUT.sinegen_dacn_sysclk),
-        .din  (DUT.sinegen_dinn)
+    spi_if i_dacn_spi (
+        .miso(1'b0),
+        .mon_csb (DUT.sinegen_dacn_syncb),
+        .mon_scl (DUT.sinegen_dacn_sysclk),
+        .mon_mosi(DUT.sinegen_dinn)
     );
 
     initial begin
         cfg = new("tb_top_cfg");
         cfg.vif_adc_spi = i_adc_spi_if;
         cfg.vif_dac_spi = i_dac_spi_if;
-        cfg.vif_dacp    = i_dacp_if;
-        cfg.vif_dacn    = i_dacn_if;
+        cfg.vif_dacp    = i_dacp_spi;
+        cfg.vif_dacn    = i_dacn_spi;
         cfg.vif_reset   = i_reset_if;
         cfg.vif_clk     = i_clk_if;
         cfg.vif_status  = i_status_if;

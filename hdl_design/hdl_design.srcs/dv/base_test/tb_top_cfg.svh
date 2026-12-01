@@ -23,9 +23,9 @@ class tb_top_cfg extends uvm_object;
     // Virtual interface for the SPI agent.
     virtual spi_if vif_dac_spi;
 
-    // Passive DAC5311 serial outputs.
-    virtual dac5311_if vif_dacp;
-    virtual dac5311_if vif_dacn;
+    // Passive DAC5311 links, as SPI. MISO is tied off.
+    virtual spi_if vif_dacp;
+    virtual spi_if vif_dacn;
 
     // Variable: vif_status
     // The status interface used to monitor things at the analog-digital boundary.

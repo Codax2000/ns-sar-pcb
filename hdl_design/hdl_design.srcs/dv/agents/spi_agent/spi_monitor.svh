@@ -29,7 +29,7 @@ class spi_monitor extends uvm_monitor;
     virtual task run_phase(uvm_phase phase);
         spi_packet item;
         forever begin
-            @(negedge vif.csb);
+            @(negedge vif.csb_obs);
             item = spi_packet::type_id::create("mon_packet");
             collect_transaction(item);
             `uvm_info(get_full_name(), $sformatf("Collected monitor packet: %s", item.sprint()), UVM_HIGH)
@@ -44,15 +44,15 @@ class spi_monitor extends uvm_monitor;
 
         bit_counter = 7;
 
-        // The SCL/MOSI output ports do not read back here. Sample the
-        // nets the driver assigns; CS is low only while those are driven.
-        while (!vif.csb) begin
-            @(posedge vif.scl_int or posedge vif.csb);
-            if (!vif.csb)
-                mosi_byte[bit_counter] = vif.mosi_int;
-            @(negedge vif.scl_int or posedge vif.csb);
-            if (!vif.csb)
-                miso_byte[bit_counter] = vif.miso;
+        while (!vif.csb_obs) begin
+            @(posedge vif.scl_obs or posedge vif.csb_obs);
+            if (vif.csb_obs)
+                break;
+            mosi_byte[bit_counter] = vif.mosi_obs;
+            @(negedge vif.scl_obs or posedge vif.csb_obs);
+            if (vif.csb_obs)
+                break;
+            miso_byte[bit_counter] = vif.miso;
             if (bit_counter == 0) begin
                 bit_counter = 7;
                 item.mosi.push_back(mosi_byte);
