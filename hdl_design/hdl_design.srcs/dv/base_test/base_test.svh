@@ -81,14 +81,14 @@ class base_test extends uvm_test;
         
         factory = uvm_factory::get();
         factory.set_inst_override_by_type(
-            .original_type(spi_reg_subscriber::get_type()),
-            .override_type(adc_reg_subscriber::get_type()),
-            .full_inst_path("uvm_test_top.m_adc_spi_env.m_interposer")
+            .original_type(spi_reg_predictor::get_type()),
+            .override_type(adc_reg_predictor::get_type()),
+            .full_inst_path("uvm_test_top.m_adc_spi_env.m_spi_reg_predictor")
         );
         factory.set_inst_override_by_type(
-            .original_type(spi_reg_subscriber::get_type()),
-            .override_type(dac_reg_subscriber::get_type()),
-            .full_inst_path("uvm_test_top.m_dac_spi_env.m_interposer")
+            .original_type(spi_reg_predictor::get_type()),
+            .override_type(dac_reg_predictor::get_type()),
+            .full_inst_path("uvm_test_top.m_dac_spi_env.m_spi_reg_predictor")
         );
         m_adc_spi_env = spi_env #(adc_regs)::type_id::create("m_adc_spi_env", this);
         m_dac_spi_env = spi_env #(dac_regs)::type_id::create("m_dac_spi_env", this);
@@ -105,7 +105,7 @@ class base_test extends uvm_test;
         m_dacn_spi.monitor.mon_analysis_port.connect(m_dac_output.dacn_ap);
         m_dac_ref.regmodel = m_dac_spi_env.regmodel;
         m_dac_scoreboard.predictor = m_dac_ref;
-        m_dac_spi_env.m_interposer.committed_ap.connect(m_dac_ref.analysis_export);
+        m_dac_spi_env.m_spi_reg_predictor.ap.connect(m_dac_ref.analysis_export);
         m_dacp_spi.monitor.mon_analysis_port.connect(m_dac_scoreboard.dacp_ap);
         m_dacn_spi.monitor.mon_analysis_port.connect(m_dac_scoreboard.dacn_ap);
     endfunction

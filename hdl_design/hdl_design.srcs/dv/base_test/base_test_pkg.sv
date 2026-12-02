@@ -29,8 +29,8 @@ package base_test_pkg;
     `uvm_analysis_imp_decl(_dacp)
     `uvm_analysis_imp_decl(_dacn)
 
-    `include "adc_reg_subscriber.svh"
-    `include "dac_reg_subscriber.svh"
+    `include "adc_reg_predictor.svh"
+    `include "dac_reg_predictor.svh"
     `include "dac_output_subscriber.svh"
     `include "dac_ref_subscriber.svh"
     `include "dac_scoreboard.svh"

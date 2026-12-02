@@ -47,12 +47,17 @@ class dac_ref_subscriber extends uvm_subscriber #(spi_packet);
         clk_period = $time - t0;
     endtask
 
-    // t is one split SPI word, after the mirror has been updated.
+    // One split SPI word. Listeners on this port run in full-name order, so
+    // this runs before uvm_reg_predictor. Buffered fields are already in the
+    // mirror; ENABLE is taken from this packet.
     virtual function void write(spi_packet t);
         bit [14:0] address;
+        bit [15:0] enable_word;
         address = {t.mosi[0][6:0], t.mosi[1]};
-        if (!t.mosi[0][7] && address == ENABLE_ADDR)
-            apply_committed();
+        if (t.mosi[0][7] || address != ENABLE_ADDR)
+            return;
+        enable_word = {t.mosi[2], t.mosi[3]};
+        apply_committed(enable_word);
     endfunction
 
     // channel is DACP or DACN. got is the monitored integer.
@@ -82,9 +87,9 @@ class dac_ref_subscriber extends uvm_subscriber #(spi_packet);
         return 1;
     endfunction
 
-    function void apply_committed();
-        load(dac_ref_model_pkg::DACP);
-        load(dac_ref_model_pkg::DACN);
+    function void apply_committed(bit [15:0] enable_word);
+        load(dac_ref_model_pkg::DACP, enable_word);
+        load(dac_ref_model_pkg::DACN, enable_word);
         model.get_reset(dac_ref_model_pkg::DACP);
         exp_p.delete();
         exp_n.delete();
@@ -98,7 +103,8 @@ class dac_ref_subscriber extends uvm_subscriber #(spi_packet);
     endfunction
 
     // ch selects DACP or DACN. Copies that channel's committed fields.
-    local function void load(dac_channel_e ch);
+    // enable_word is the ENABLE register from the trigger packet.
+    local function void load(dac_channel_e ch, bit [15:0] enable_word);
         dac_gen_param_t param;
         int idx;
         idx = int'(ch);
@@ -108,16 +114,16 @@ class dac_ref_subscriber extends uvm_subscriber #(spi_packet);
             regmodel.AC_CONFIG.amplitude_div_log.get_mirrored_value();
         param.frequency = regmodel.FREQUENCY.frequency.get_mirrored_value();
         param.clk_div_value = regmodel.CLK_DIV.clk_div_value.get_mirrored_value();
-        param.dsm_enable = regmodel.ENABLE.dsm_enable.get_mirrored_value();
+        param.dsm_enable = enable_word[4];
         if (ch == dac_ref_model_pkg::DACP) begin
             param.dc_value = regmodel.DACP_DC_VALUE.dc_value.get_mirrored_value();
-            param.enable = regmodel.ENABLE.dacp_enable.get_mirrored_value();
-            param.mode = regmodel.ENABLE.dacp_mode.get_mirrored_value();
+            param.enable = enable_word[0];
+            param.mode = enable_word[1];
         end
         else begin
             param.dc_value = regmodel.DACN_DC_VALUE.dc_value.get_mirrored_value();
-            param.enable = regmodel.ENABLE.dacn_enable.get_mirrored_value();
-            param.mode = regmodel.ENABLE.dacn_mode.get_mirrored_value();
+            param.enable = enable_word[2];
+            param.mode = enable_word[3];
         end
         channel_en[idx] = param.enable;
         channel_ac[idx] = param.enable & param.mode;
