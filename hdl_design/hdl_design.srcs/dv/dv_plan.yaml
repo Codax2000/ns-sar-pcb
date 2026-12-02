@@ -1,0 +1,68 @@
+features:
+  dac_reg_rw:
+    description: SPI reads and writes update the DAC register mirror.
+    coverage: []
+  dac_switchover:
+    description: ENABLE switches AC and DC modes at phase zero.
+    coverage:
+      - m_scoreboard.cov.cg.cp_mode
+  dac_power_down:
+    description: DAC5311 frames use power-down codes PD01 and PD10.
+    coverage:
+      - m_dacp_cov.cg.cp_pd
+      - m_dacn_cov.cg.cp_pd
+  dac_data_values:
+    description: Normal frames (PD 00) carry an 8-bit data field.
+    coverage:
+      - m_dacp_cov.cg.cp_data
+      - m_dacn_cov.cg.cp_data
+  dac_settings:
+    description: >
+      Settled frames are sampled with the mirrored frequency,
+      clock divide, DC value, and mode.
+    coverage:
+      - m_scoreboard.cov.cg.cp_freq
+      - m_scoreboard.cov.cg.cp_div
+      - m_scoreboard.cov.cg.cp_dc
+      - m_scoreboard.cov.cg.cp_mode
+
+testcases:
+  base_test:
+    description:
+      - Start the 125 MHz clock and pulse reset.
+      - Leave the DAC idle, with no ENABLE write.
+    features: []
+    runs: 1
+  reg_rw_test:
+    description:
+      - Write ENABLE.dacp_enable to 1.
+      - Read AC_CONFIG back through the mirror.
+      - Check dacp_enable with UVM_CHECK.
+    features:
+      - dac_reg_rw
+      - dac_switchover
+      - dac_power_down
+      - dac_settings
+    runs: 1
+  dac_freq_change_test:
+    description:
+      - Write AC_CONFIG 0x00F8 and frequency 16384, then ENABLE.
+      - Wait until four compared frames have passed.
+      - Write AC_CONFIG 0x00E4 and frequency 4096, then ENABLE.
+      - Wait until four more compared frames have passed.
+    features:
+      - dac_switchover
+      - dac_data_values
+      - dac_settings
+    runs: 1
+  dac_mode_switch_test:
+    description:
+      - Enable AC mode and let frames run.
+      - Write DC settings, then ENABLE.
+      - Check the next frame is the DC value.
+      - Enable AC mode again and let frames run.
+    features:
+      - dac_switchover
+      - dac_data_values
+      - dac_settings
+    runs: 2

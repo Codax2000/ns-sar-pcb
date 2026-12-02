@@ -1,0 +1,6 @@
+test,seed,result,uvm_error,uvm_fatal,coverage_pct
+base_test,1,pass,0,0,0.00
+reg_rw_test,2,pass,0,0,29.23
+dac_freq_change_test,3,pass,0,0,32.46
+dac_mode_switch_test,4,pass,0,0,38.11
+dac_mode_switch_test,5,pass,0,0,38.11

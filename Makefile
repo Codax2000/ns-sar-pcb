@@ -22,7 +22,7 @@ UVM_PKG      := ./hdl_design/hdl_design.srcs/dv/chip_top_regs/chip_regs_dv_pkg.s
 ADC_SYNC     := ./hdl_design/hdl_design.srcs/rtl/registers/adc/adc_reg_sync.sv
 C_HEADER     := ./software/firmware/src/registers/chip_top_registers.h
 
-.PHONY: gen clean diagrams doc serve deploy uvm.sim uvm.wave vivado.sim
+.PHONY: gen clean diagrams doc serve deploy uvm.build uvm.sim uvm.regress uvm.wave vivado.sim
 
 gen: clean
 	@mkdir -p $(DAC_RTL_DIR) $(ADC_RTL_DIR) $(dir $(UVM_PKG)) $(DOCS_IMG_DIR)
@@ -85,7 +85,7 @@ DV_F         := hdl_design.srcs/dv/dv_filelist.f
 RTL_F        := hdl_design.srcs/rtl/rtl_files.f
 UVM_BUILD    := $(HDL)/hdl_design.sim
 
-uvm.sim:
+uvm.build:
 	@test -n "$(UVM_SV)" && test -n "$(UVM_INC)" && test -n "$(UVM_DPI)"
 	mkdir -p $(UVM_BUILD)
 	cd $(HDL) && $(VERILATOR) --binary --timing --vpi --trace --trace-structs \
@@ -96,7 +96,13 @@ uvm.sim:
 		-Mdir hdl_design.sim -o uvm_tb \
 		+incdir+$(UVM_INC) \
 		$(UVM_SV) -f $(DV_F) -f $(RTL_F) $(UVM_DPI)
+
+uvm.sim: uvm.build
 	cd $(UVM_BUILD) && ./uvm_tb +UVM_TESTNAME=$(UVM_TESTNAME) +UVM_NO_RELNOTES
+
+# One build, then every plan testcase for its ``runs`` count.
+uvm.regress: uvm.build
+	uv run python scripts/uvm_regress.py
 
 # Opens the dump left by the last uvm.sim run (dump.vcd in $(UVM_BUILD)).
 uvm.wave:

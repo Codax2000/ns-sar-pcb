@@ -37,7 +37,7 @@ class dac_frame_coverage extends uvm_subscriber #(spi_packet);
         real pct;
         pct = cg.get_coverage();
         `uvm_info(get_type_name(),
-            $sformatf("%s frame coverage %0.2f%%", get_name(), pct), UVM_LOW)
+            $sformatf("COV %s.cg %0.2f", get_name(), pct), UVM_LOW)
     endfunction
 
 endclass

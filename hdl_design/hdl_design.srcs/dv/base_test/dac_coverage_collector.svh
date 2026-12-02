@@ -67,7 +67,7 @@ class dac_coverage_collector extends uvm_component;
         real pct;
         pct = cg.get_coverage();
         `uvm_info(get_type_name(),
-            $sformatf("settings coverage %0.2f%%", pct), UVM_LOW)
+            $sformatf("COV m_scoreboard.cov.cg %0.2f", pct), UVM_LOW)
     endfunction
 
 endclass
