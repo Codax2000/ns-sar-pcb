@@ -1,4 +1,7 @@
-"""Build each HDL toplevel once per session, then run one cocotb test."""
+"""Pytest entry for all cocotb HDL tests.
+
+Builds each HDL toplevel once per session, then runs one cocotb testcase.
+"""
 
 from __future__ import annotations
 
@@ -15,6 +18,7 @@ RTL = (
     / "hdl_design.srcs"
     / "rtl"
 )
+
 SOURCES = [
     RTL / "registers" / "sync_nstage.sv",
     RTL / "posedge_detector.sv",
@@ -33,19 +37,28 @@ SOURCES = [
     RTL / "test_dac_top.sv",
     RTL / "chip_top.sv",
 ]
+
 BUILD_ARGS = [
     "--trace-structs",
     "-Wno-MULTIDRIVEN",
     "-Wno-PINMISSING",
 ]
-MODULES = {
-    "spi": "tb.spi",
-    "chip_top": "tb.chip_top",
-    "test_dac_top": "tb.dac_top",
-}
 
-if str(HDL_SIM) not in sys.path:
-    sys.path.insert(0, str(HDL_SIM))
+TESTCASES = [
+    ("spi", "test_write_then_read"),
+    ("chip_top", "test_chip_top_dac_connectivity"),
+    ("test_dac_top", "test_frequency_write_read"),
+    ("test_dac_top", "test_frequency_sweep"),
+    ("test_dac_top", "test_amplitude_sweep"),
+    ("test_dac_top", "test_ac_dc_mode"),
+]
+
+# Cocotb copies sys.path into the sim's PYTHONPATH. Include hdl_sim for
+# ``tb`` / ``utils``, and scripts/ so ``models`` resolves without relying
+# on the editable install (whose .pth can point at a stale absolute path).
+for _path in (HDL_SIM, HDL_SIM.parent):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 
 class CocotbSession:
@@ -69,7 +82,7 @@ class CocotbSession:
             )
             self._runners[toplevel] = runner
         runner.test(
-            test_module=MODULES[toplevel],
+            test_module=f'tb.{toplevel}',
             hdl_toplevel=toplevel,
             testcase=testcase,
             build_dir=build_dir,
@@ -82,3 +95,14 @@ class CocotbSession:
 @pytest.fixture(scope="session")
 def cocotb_session() -> CocotbSession:
     return CocotbSession()
+
+
+@pytest.mark.parametrize(
+    ("toplevel", "testcase"),
+    TESTCASES,
+    ids=[f"{toplevel}.{testcase}" for toplevel, testcase in TESTCASES],
+)
+
+
+def test_cocotb(cocotb_session, toplevel: str, testcase: str) -> None:
+    cocotb_session.run(toplevel, testcase)

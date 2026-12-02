@@ -5,5 +5,17 @@
         "UV_PROJECT_ENVIRONMENT": "/opt/venv",
         "LANG": "C.UTF-8",
         "LC_ALL": "C.UTF-8"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "James-Yu.latex-workshop",
+                "ms-vscode.makefile-tools",
+                "anysphere.cursorpyright",
+                "ms-python.python",
+                "ms-python.debugpy",
+                "mshr-h.veriloghdl"
+            ]
+        }
     }
 }
