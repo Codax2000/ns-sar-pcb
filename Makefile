@@ -83,7 +83,7 @@ VERILATOR    ?= verilator
 HDL          := hdl_design
 DV_F         := hdl_design.srcs/dv/dv_filelist.f
 RTL_F        := hdl_design.srcs/rtl/rtl_files.f
-UVM_BUILD    := $(HDL)/hdl_design.sim
+UVM_BUILD    := $(HDL)/hdl_design.sim/verilator_build
 
 uvm.build:
 	@test -n "$(UVM_SV)" && test -n "$(UVM_INC)" && test -n "$(UVM_DPI)"
