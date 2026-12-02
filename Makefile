@@ -71,22 +71,30 @@ serve:
 	$(WAVE) $(HDL_SIM)/sim_build/$*/dump.vcd
 
 # ---------------------------------------------------------------------------
-# Verilator UVM simulation. Apply scripts/uvm_phase_hopper.patch to UVM first.
-# Filelist paths are relative to hdl_design/. Example:
-#   make uvm.sim UVM_TESTNAME=reg_rw_test \
-#     UVM_SV=$$UVM_HOME/src/uvm_pkg.sv \
-#     UVM_INC=$$UVM_HOME/src \
-#     UVM_DPI=<verilator>/test_regress/t/uvm/v2020_3_2/dpi/uvm_dpi.cc
+# Verilator UVM simulation. Filelist paths are relative to hdl_design/.
+#
+# Cloud image defaults (Verilator 5.054 + hopper-patched UVM under /opt):
+#   make uvm.sim UVM_TESTNAME=reg_rw_test
+#
+# Off-cloud / custom UVM: set UVM_HOME (or UVM_SV/UVM_INC/UVM_DPI) and apply
+# scripts/uvm_phase_hopper.patch to that UVM tree before the first run.
 # ---------------------------------------------------------------------------
 UVM_TESTNAME ?= base_test
-VERILATOR    ?= verilator
+VERILATOR    ?= /opt/verilator/bin/verilator
+UVM_HOME     ?= /opt/uvm-verilator
+UVM_SV       ?= $(UVM_HOME)/src/uvm_pkg.sv
+UVM_INC      ?= $(UVM_HOME)/src
+UVM_DPI      ?= /opt/verilator/uvm/v2020_3_2/dpi/uvm_dpi.cc
 HDL          := hdl_design
 DV_F         := hdl_design.srcs/dv/dv_filelist.f
 RTL_F        := hdl_design.srcs/rtl/rtl_files.f
 UVM_BUILD    := $(HDL)/hdl_design.sim
 
 uvm.sim:
-	@test -n "$(UVM_SV)" && test -n "$(UVM_INC)" && test -n "$(UVM_DPI)"
+	@test -x "$(VERILATOR)" || { echo "VERILATOR not executable: $(VERILATOR)" >&2; exit 1; }
+	@test -f "$(UVM_SV)" || { echo "UVM_SV missing: $(UVM_SV) (set UVM_HOME or UVM_SV)" >&2; exit 1; }
+	@test -d "$(UVM_INC)" || { echo "UVM_INC missing: $(UVM_INC)" >&2; exit 1; }
+	@test -f "$(UVM_DPI)" || { echo "UVM_DPI missing: $(UVM_DPI)" >&2; exit 1; }
 	mkdir -p $(UVM_BUILD)
 	cd $(HDL) && $(VERILATOR) --binary --timing --vpi --trace --trace-structs \
 		-j 1 -O0 -CFLAGS -O0 -Wno-fatal \

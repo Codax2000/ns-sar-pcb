@@ -71,13 +71,14 @@ To add a cocotb test:
 
 | Action | Terminal Command | Behavior |
 | :--- | :--- | :--- |
-| Verilator UVM | `make uvm.sim UVM_TESTNAME=reg_rw_test UVM_SV=… UVM_INC=… UVM_DPI=…` | Re-verilates and runs `hdl_design/hdl_design.sim/uvm_tb`. |
+| Verilator UVM (cloud defaults) | `make uvm.sim UVM_TESTNAME=reg_rw_test` | Uses `/opt/verilator` + hopper-patched `/opt/uvm-verilator`; re-verilates and runs `hdl_design/hdl_design.sim/uvm_tb`. |
+| Override UVM/Verilator paths | set `UVM_HOME` / `UVM_SV` / `UVM_INC` / `UVM_DPI` / `VERILATOR` | Paths to `uvm_pkg.sv`, UVM include dir, Verilator `uvm_dpi.cc`, and the `verilator` binary. |
 | Change test | set `UVM_TESTNAME=<name>` | Plusarg passed to the binary (`base_test` by default). |
 | Open waves | `make uvm.wave` | Opens `hdl_design/hdl_design.sim/dump.vcd` from the last run. |
-| Sim then waves | `make uvm.sim uvm.wave UVM_SV=… UVM_INC=… UVM_DPI=…` | Run, then open the dump. |
+| Sim then waves | `make uvm.sim uvm.wave UVM_TESTNAME=reg_rw_test` | Run, then open the dump. |
 | Vivado batch | `make vivado.sim` | Placeholder (TODO). |
 
-`UVM_SV`, `UVM_INC`, and `UVM_DPI` are required (paths to `uvm_pkg.sv`, UVM include dir, and Verilator’s `uvm_dpi.cc`). Apply `scripts/uvm_phase_hopper.patch` to UVM first. For GUI UVM, use the Vivado section above.
+On the Cursor cloud image the hopper fix is already applied under `/opt/uvm-verilator`, so do **not** `git apply scripts/uvm_phase_hopper.patch` from the checkout. Off-cloud, apply that patch to your UVM tree once (or point `UVM_HOME` at an already-patched tree). For GUI UVM, use the Vivado section above.
 
 ## Cleanup
 
