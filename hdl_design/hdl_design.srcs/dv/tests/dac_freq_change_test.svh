@@ -35,16 +35,16 @@ class dac_freq_change_test extends base_test;
     task wait_samples(int n);
         int need;
         virtual status_if vif;
-        need = m_dac_scoreboard.compared + n;
+        need = m_scoreboard.compared + n;
         vif = m_top_cfg.vif_status;
         repeat (8000) begin
             @(posedge vif.sys_clk);
-            if (m_dac_scoreboard.compared >= need)
+            if (m_scoreboard.compared >= need)
                 return;
         end
         `uvm_error(get_type_name(), $sformatf(
             "saw %0d DAC samples, wanted %0d",
-            m_dac_scoreboard.compared, need))
+            m_scoreboard.compared, need))
     endtask
 
 endclass

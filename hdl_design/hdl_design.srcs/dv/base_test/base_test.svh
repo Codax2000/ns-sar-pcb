@@ -30,9 +30,7 @@ class base_test extends uvm_test;
     spi_env #(dac_regs) m_dac_spi_env;
     spi_agent m_dacp_spi;
     spi_agent m_dacn_spi;
-    dac_output_subscriber m_dac_output;
-    dac_ref_subscriber m_dac_ref;
-    dac_scoreboard m_dac_scoreboard;
+    dac_scoreboard m_scoreboard;
 
     // Agents for clock and reset
     bit_bus_agent #(.WIDTH(1))           m_reset_agent;
@@ -73,7 +71,6 @@ class base_test extends uvm_test;
         uvm_config_db #(bit_bus_agent_cfg #(1))::set(this, "m_reset_agent", "cfg", m_reset_agent_cfg);
         uvm_config_db #(spi_agent_cfg)::set(this, "m_dacp_spi", "cfg", m_dacp_spi_cfg);
         uvm_config_db #(spi_agent_cfg)::set(this, "m_dacn_spi", "cfg", m_dacn_spi_cfg);
-        uvm_config_db #(virtual status_if)::set(this, "m_dac_ref", "vif", m_top_cfg.vif_status);
 
         // Create agents and environments
         m_reset_agent = bit_bus_agent #(.WIDTH(1))::type_id::create("m_reset_agent", this);
@@ -94,20 +91,15 @@ class base_test extends uvm_test;
         m_dac_spi_env = spi_env #(dac_regs)::type_id::create("m_dac_spi_env", this);
         m_dacp_spi = spi_agent::type_id::create("m_dacp_spi", this);
         m_dacn_spi = spi_agent::type_id::create("m_dacn_spi", this);
-        m_dac_output = dac_output_subscriber::type_id::create("m_dac_output", this);
-        m_dac_ref = dac_ref_subscriber::type_id::create("m_dac_ref", this);
-        m_dac_scoreboard = dac_scoreboard::type_id::create("m_dac_scoreboard", this);
+        m_scoreboard = dac_scoreboard::type_id::create("m_scoreboard", this);
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
         super.connect_phase(phase);
-        m_dacp_spi.monitor.mon_analysis_port.connect(m_dac_output.dacp_ap);
-        m_dacn_spi.monitor.mon_analysis_port.connect(m_dac_output.dacn_ap);
-        m_dac_ref.regmodel = m_dac_spi_env.regmodel;
-        m_dac_scoreboard.predictor = m_dac_ref;
-        m_dac_spi_env.m_spi_reg_predictor.ap.connect(m_dac_ref.analysis_export);
-        m_dacp_spi.monitor.mon_analysis_port.connect(m_dac_scoreboard.dacp_ap);
-        m_dacn_spi.monitor.mon_analysis_port.connect(m_dac_scoreboard.dacn_ap);
+        m_scoreboard.regmodel = m_dac_spi_env.regmodel;
+        m_dac_spi_env.m_spi_reg_predictor.ap.connect(m_scoreboard.reg_ap);
+        m_dacp_spi.monitor.mon_analysis_port.connect(m_scoreboard.dacp_ap);
+        m_dacn_spi.monitor.mon_analysis_port.connect(m_scoreboard.dacn_ap);
     endfunction
 
     // Function: create_base_test_config

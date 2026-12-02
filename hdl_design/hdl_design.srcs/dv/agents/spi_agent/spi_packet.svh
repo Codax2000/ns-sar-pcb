@@ -18,10 +18,14 @@ class spi_packet extends uvm_sequence_item;
     Queue of bytes representing Master In Slave Out data payload.
     */
          logic [7:0] miso [$];
-    
+
+    // CS rose before the current byte was finished.
+    bit truncated;
+
     `uvm_object_utils_begin(spi_packet)
         `uvm_field_queue_int(mosi,          UVM_DEFAULT)
         `uvm_field_queue_int(miso,          UVM_DEFAULT)
+        `uvm_field_int(truncated,           UVM_DEFAULT)
     `uvm_object_utils_end
 
     /*

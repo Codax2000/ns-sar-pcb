@@ -42,13 +42,17 @@ class spi_monitor extends uvm_monitor;
         logic [7:0] mosi_byte;
         logic [7:0] miso_byte;
 
+        bit partial;
+
         bit_counter = 7;
+        partial = 0;
 
         while (!vif.mon_csb) begin
             @(posedge vif.mon_scl or posedge vif.mon_csb);
             if (vif.mon_csb)
                 break;
             mosi_byte[bit_counter] = vif.mon_mosi;
+            partial = 1;
             @(negedge vif.mon_scl or posedge vif.mon_csb);
             if (vif.mon_csb)
                 break;
@@ -57,10 +61,13 @@ class spi_monitor extends uvm_monitor;
                 bit_counter = 7;
                 item.mosi.push_back(mosi_byte);
                 item.miso.push_back(miso_byte);
+                partial = 0;
             end
             else
                 bit_counter--;
         end
+        // CS rose before this byte was stored.
+        item.truncated = partial;
     endtask
 
 endclass
