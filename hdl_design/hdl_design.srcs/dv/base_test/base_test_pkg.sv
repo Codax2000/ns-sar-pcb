@@ -32,6 +32,8 @@ package base_test_pkg;
 
     `include "adc_reg_predictor.svh"
     `include "dac_reg_predictor.svh"
+    `include "dac_coverage_collector.svh"
+    `include "dac_frame_coverage.svh"
     `include "dac_scoreboard.svh"
 
     `include "tb_top_cfg.svh"

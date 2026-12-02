@@ -8,6 +8,7 @@ class dac_scoreboard extends uvm_component;
     uvm_analysis_imp_reg  #(spi_packet, dac_scoreboard) reg_ap;
 
     dac_regs regmodel;
+    dac_coverage_collector cov;
     int compared;
 
     localparam int ENABLE_ADDR = 6;
@@ -33,6 +34,11 @@ class dac_scoreboard extends uvm_component;
         dacn_ap = new("dacn_ap", this);
         reg_ap = new("reg_ap", this);
         mdl = new();
+    endfunction
+
+    function void build_phase(uvm_phase phase);
+        super.build_phase(phase);
+        cov = dac_coverage_collector::type_id::create("cov", this);
     endfunction
 
     function void write_dacp(spi_packet t);
@@ -76,6 +82,13 @@ class dac_scoreboard extends uvm_component;
             saw_trunc[ch] = 0;
             ix[ch] = 0;
         end
+        cov.note(
+            mode_en[0], mode_ac[0], mode_en[1], mode_ac[1],
+            regmodel.FREQUENCY.frequency.get_mirrored_value(),
+            regmodel.CLK_DIV.clk_div_value.get_mirrored_value(),
+            regmodel.DACP_DC_VALUE.dc_value.get_mirrored_value(),
+            regmodel.DACN_DC_VALUE.dc_value.get_mirrored_value()
+        );
     endfunction
 
     function void on_frame(int ch, spi_packet t);
@@ -108,6 +121,7 @@ class dac_scoreboard extends uvm_component;
             else begin
                 ix[ch]++;
                 compared++;
+                cov.sample(ch);
             end
             return;
         end
@@ -128,6 +142,7 @@ class dac_scoreboard extends uvm_component;
             stream[ch] = mode_ac[ch];
             ix[ch] = 1;
             compared++;
+            cov.sample(ch);
             return;
         end
         if (have_old[ch] && !saw_old[ch] && !saw_trunc[ch] &&

@@ -30,6 +30,8 @@ class base_test extends uvm_test;
     spi_env #(dac_regs) m_dac_spi_env;
     spi_agent m_dacp_spi;
     spi_agent m_dacn_spi;
+    dac_frame_coverage m_dacp_cov;
+    dac_frame_coverage m_dacn_cov;
     dac_scoreboard m_scoreboard;
 
     // Agents for clock and reset
@@ -91,6 +93,8 @@ class base_test extends uvm_test;
         m_dac_spi_env = spi_env #(dac_regs)::type_id::create("m_dac_spi_env", this);
         m_dacp_spi = spi_agent::type_id::create("m_dacp_spi", this);
         m_dacn_spi = spi_agent::type_id::create("m_dacn_spi", this);
+        m_dacp_cov = dac_frame_coverage::type_id::create("m_dacp_cov", this);
+        m_dacn_cov = dac_frame_coverage::type_id::create("m_dacn_cov", this);
         m_scoreboard = dac_scoreboard::type_id::create("m_scoreboard", this);
     endfunction
 
@@ -100,6 +104,8 @@ class base_test extends uvm_test;
         m_dac_spi_env.m_spi_reg_predictor.ap.connect(m_scoreboard.reg_ap);
         m_dacp_spi.monitor.mon_analysis_port.connect(m_scoreboard.dacp_ap);
         m_dacn_spi.monitor.mon_analysis_port.connect(m_scoreboard.dacn_ap);
+        m_dacp_spi.monitor.mon_analysis_port.connect(m_dacp_cov.analysis_export);
+        m_dacn_spi.monitor.mon_analysis_port.connect(m_dacn_cov.analysis_export);
     endfunction
 
     // Function: create_base_test_config
