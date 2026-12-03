@@ -55,8 +55,6 @@ class spi_env #(
             );
             regmodel = cfg.regmodel;
         end
-        uvm_config_db #(uvm_reg_block)::set(
-            this, "m_spi_reg_predictor", "m_ral", regmodel);
 
         // Set spi_agent_cfg into config_db for spi_agent
         uvm_config_db #(spi_agent_cfg)::set(this, "m_spi_agent", "cfg", cfg.m_spi_agent_cfg);

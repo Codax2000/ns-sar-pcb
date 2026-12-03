@@ -3,7 +3,6 @@ class spi_reg_predictor extends uvm_subscriber #(spi_packet);
 
     `uvm_component_utils(spi_reg_predictor)
 
-    uvm_reg_block m_ral;
     uvm_analysis_port #(spi_packet) ap;
 
     bit buffered[int];
@@ -13,12 +12,6 @@ class spi_reg_predictor extends uvm_subscriber #(spi_packet);
         super.new(name, parent);
         ap = new("ap", this);
     endfunction : new
-
-    virtual function void build_phase(uvm_phase phase);
-        super.build_phase(phase);
-        if (!uvm_config_db #(uvm_reg_block)::get(this, "", "m_ral", m_ral))
-            `uvm_fatal(get_full_name(), "Could not attach RAL instance");
-    endfunction
 
     function void add_buffered(int address);
         buffered[address] = 1;
