@@ -69,15 +69,18 @@ To add a cocotb test:
 
 ## UVM tests
 
+Load Verilator and UVM first so `UVM_HOME`, `UVM_SV`, `UVM_INC`, and `UVM_DPI` are set (for example `module load verilator verilator-uvm`).
+
 | Action | Terminal Command | Behavior |
 | :--- | :--- | :--- |
-| Verilator UVM | `make uvm.sim UVM_TESTNAME=reg_rw_test UVM_SV=… UVM_INC=… UVM_DPI=…` | Re-verilates and runs `hdl_design/hdl_design.sim/uvm_tb`. |
+| Verilator UVM | `make uvm.sim UVM_TESTNAME=reg_rw_test` | Builds into `hdl_design/hdl_design.sim/verilator_build/` and runs `uvm_tb`. |
+| Regression | `make uvm.regress` | One build, then every plan testcase for its `runs` count. |
 | Change test | set `UVM_TESTNAME=<name>` | Plusarg passed to the binary (`base_test` by default). |
-| Open waves | `make uvm.wave` | Opens `hdl_design/hdl_design.sim/dump.vcd` from the last run. |
-| Sim then waves | `make uvm.sim uvm.wave UVM_SV=… UVM_INC=… UVM_DPI=…` | Run, then open the dump. |
+| Open waves | `make uvm.wave` | Opens `hdl_design/hdl_design.sim/verilator_build/dump.vcd` from the last run. |
+| Sim then waves | `make uvm.sim uvm.wave UVM_TESTNAME=reg_rw_test` | Run, then open the dump. |
 | Vivado batch | `make vivado.sim` | Placeholder (TODO). |
 
-`UVM_SV`, `UVM_INC`, and `UVM_DPI` are required (paths to `uvm_pkg.sv`, UVM include dir, and Verilator’s `uvm_dpi.cc`). Apply `scripts/uvm_phase_hopper.patch` to UVM first. For GUI UVM, use the Vivado section above.
+Override `VERILATOR`, `UVM_HOME`, `UVM_SV`, `UVM_INC`, or `UVM_DPI` only when not using the module (or equivalent env). For GUI UVM, use the Vivado section above.
 
 ## Cleanup
 

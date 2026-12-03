@@ -71,12 +71,10 @@ serve:
 	$(WAVE) $(HDL_SIM)/sim_build/$*/dump.vcd
 
 # ---------------------------------------------------------------------------
-# Verilator UVM simulation. Apply scripts/uvm_phase_hopper.patch to UVM first.
-# Filelist paths are relative to hdl_design/. Example:
-#   make uvm.sim UVM_TESTNAME=reg_rw_test \
-#     UVM_SV=$$UVM_HOME/src/uvm_pkg.sv \
-#     UVM_INC=$$UVM_HOME/src \
-#     UVM_DPI=<verilator>/test_regress/t/uvm/v2020_3_2/dpi/uvm_dpi.cc
+# Verilator UVM simulation. Filelist paths are relative to hdl_design/.
+# Expect UVM_HOME / UVM_SV / UVM_INC / UVM_DPI from the environment
+# (e.g. `module load verilator verilator-uvm`). Example:
+#   make uvm.sim UVM_TESTNAME=reg_rw_test
 # ---------------------------------------------------------------------------
 UVM_TESTNAME        ?= base_test
 VERILATOR           ?= verilator
@@ -87,7 +85,6 @@ VERILATOR_SIM_BUILD := hdl_design.sim/verilator_build
 UVM_BUILD           := $(HDL)/$(VERILATOR_SIM_BUILD)
 
 uvm.build:
-	@test -n "$(UVM_SV)" && test -n "$(UVM_INC)" && test -n "$(UVM_DPI)"
 	mkdir -p $(UVM_BUILD)
 	cd $(HDL) && $(VERILATOR) --binary --timing --vpi --trace --trace-structs \
 		-j 1 -O0 -CFLAGS -O0 -Wno-fatal \
