@@ -20,7 +20,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="prev" title="Verification" href="verification.html" /> 
+    <link rel="prev" title="DV regression" href="dv_coverage.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -47,6 +47,7 @@
 <li class="toctree-l1"><a class="reference internal" href="hdl.html">Digital Logic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pcb.html">Mixed-Signal PCB Design</a></li>
 <li class="toctree-l1"><a class="reference internal" href="verification.html">Verification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dv_coverage.html">DV regression</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Modeling</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#module-models.fp_array">Fixed-point arrays</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#models.fp_array.FixedPointArray"><code class="docutils literal notranslate"><span class="pre">FixedPointArray</span></code></a><ul>
@@ -80,7 +81,6 @@
 <li class="toctree-l4"><a class="reference internal" href="#models.fp_array.FixedPointArray.__repr__"><code class="docutils literal notranslate"><span class="pre">FixedPointArray.__repr__()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#models.fp_array.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#module-models.cordic">CORDIC</a><ul>
@@ -694,16 +694,10 @@ numeric NumPy view. Any other value returns a new array.</p></li>
 
 </dd></dl>
 
-<dl class="py function">
-<dt class="sig sig-object py" id="models.fp_array.main">
-<span class="sig-prename descclassname"><span class="pre">models.fp_array.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#models.fp_array.main" title="Link to this definition"></a></dt>
-<dd><p>Run the fixed-point unit tests.</p>
-</dd></dl>
-
 </section>
 <section id="module-models.cordic">
 <span id="cordic"></span><h2>CORDIC<a class="headerlink" href="#module-models.cordic" title="Link to this heading"></a></h2>
-<p>Rotation-mode CORDIC that returns a scaled cosine.</p>
+<p>Rotation-mode CORDIC that returns a scaled sine.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="models.cordic.calculate_arctangent_table">
 <span class="sig-prename descclassname"><span class="pre">models.cordic.</span></span><span class="sig-name descname"><span class="pre">calculate_arctangent_table</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="headerlink" href="#models.cordic.calculate_arctangent_table" title="Link to this definition"></a></dt>
@@ -719,7 +713,7 @@ numeric NumPy view. Any other value returns a new array.</p></li>
 <dl class="py function">
 <dt class="sig sig-object py" id="models.cordic.cordic_rotate">
 <span class="sig-prename descclassname"><span class="pre">models.cordic.</span></span><span class="sig-name descname"><span class="pre">cordic_rotate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">magnitudes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angles</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#models.fp_array.FixedPointArray" title="models.fp_array.FixedPointArray"><span class="pre">FixedPointArray</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#models.fp_array.FixedPointArray" title="models.fp_array.FixedPointArray"><span class="pre">FixedPointArray</span></a></span></span><a class="headerlink" href="#models.cordic.cordic_rotate" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">magnitudes</span> <span class="pre">/</span> <span class="pre">15</span> <span class="pre">*</span> <span class="pre">cos(angles)</span></code> as a FixedPointArray.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">magnitudes</span> <span class="pre">/</span> <span class="pre">15</span> <span class="pre">*</span> <span class="pre">sin(angles)</span></code> as a FixedPointArray.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -729,7 +723,8 @@ array that broadcasts to <code class="docutils literal notranslate"><span class=
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Cosine in signed Q1.15, quantization <code class="docutils literal notranslate"><span class="pre">(16,</span> <span class="pre">15)</span></code>.</p>
+<dd class="field-even"><p>Sine in signed Q1.15, quantization <code class="docutils literal notranslate"><span class="pre">(16,</span> <span class="pre">15)</span></code>. The HDL
+rotator drives the DAC from this same <code class="docutils literal notranslate"><span class="pre">y</span></code> output.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#models.fp_array.FixedPointArray" title="models.fp_array.FixedPointArray">FixedPointArray</a></p>
@@ -746,7 +741,7 @@ array that broadcasts to <code class="docutils literal notranslate"><span class=
 <dl class="py function">
 <dt class="sig sig-object py" id="models.cordic.main">
 <span class="sig-prename descclassname"><span class="pre">models.cordic.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#models.cordic.main" title="Link to this definition"></a></dt>
-<dd><p>Plot cosine for scale 15 against the ideal value.</p>
+<dd><p>Plot sine for scale 15 against the ideal value.</p>
 </dd></dl>
 
 </section>
@@ -1115,7 +1110,7 @@ capacitors are redrawn from the same seed for each averaging mode.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="verification.html" class="btn btn-neutral float-left" title="Verification" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="dv_coverage.html" class="btn btn-neutral float-left" title="DV regression" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
     </div>
 
   <hr/>

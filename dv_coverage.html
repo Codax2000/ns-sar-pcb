@@ -1,0 +1,347 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DV regression &mdash; Noise-Shaping SAR PCB 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=2709fde1"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Modeling" href="modeling.html" />
+    <link rel="prev" title="Verification" href="verification.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Noise-Shaping SAR PCB
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="hdl.html">Digital Logic</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pcb.html">Mixed-Signal PCB Design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="verification.html">Verification</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">DV regression</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#test-plan">Test plan</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#base-test">base_test</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reg-rw-test">reg_rw_test</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dac-freq-change-test">dac_freq_change_test</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dac-mode-switch-test">dac_mode_switch_test</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#features">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#latest-regression">Latest regression</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#feature-summary">Feature summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-summary">Test summary</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="modeling.html">Modeling</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Noise-Shaping SAR PCB</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">DV regression</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/dv_coverage.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="dv-regression">
+<h1>DV regression<a class="headerlink" href="#dv-regression" title="Link to this heading"></a></h1>
+<p>Run on Wednesday, December 02, 2026, 12:53 AM Pacific.</p>
+<p>Coverage across runs keeps the highest percent for each
+coverpoint. A feature percent is the average of those.
+Verilator reports a covergroup, not each coverpoint, so a
+coverpoint uses its group’s percent.
+A run percent is the average of the groups in that log.</p>
+<section id="test-plan">
+<h2>Test plan<a class="headerlink" href="#test-plan" title="Link to this heading"></a></h2>
+<section id="base-test">
+<h3>base_test<a class="headerlink" href="#base-test" title="Link to this heading"></a></h3>
+<p>Runs: 1</p>
+<ul class="simple">
+<li><p>Start the 125 MHz clock and pulse reset.</p></li>
+<li><p>Leave the DAC idle, with no ENABLE write.</p></li>
+</ul>
+<p>Features: none</p>
+</section>
+<section id="reg-rw-test">
+<h3>reg_rw_test<a class="headerlink" href="#reg-rw-test" title="Link to this heading"></a></h3>
+<p>Runs: 1</p>
+<ul class="simple">
+<li><p>Write ENABLE.dacp_enable to 1.</p></li>
+<li><p>Read AC_CONFIG back through the mirror.</p></li>
+<li><p>Check dacp_enable with UVM_CHECK.</p></li>
+</ul>
+<p>Features: dac_reg_rw, dac_switchover, dac_power_down, dac_settings</p>
+</section>
+<section id="dac-freq-change-test">
+<h3>dac_freq_change_test<a class="headerlink" href="#dac-freq-change-test" title="Link to this heading"></a></h3>
+<p>Runs: 1</p>
+<ul class="simple">
+<li><p>Write AC_CONFIG 0x00F8 and frequency 16384, then ENABLE.</p></li>
+<li><p>Wait until four compared frames have passed.</p></li>
+<li><p>Write AC_CONFIG 0x00E4 and frequency 4096, then ENABLE.</p></li>
+<li><p>Wait until four more compared frames have passed.</p></li>
+</ul>
+<p>Features: dac_switchover, dac_data_values, dac_settings</p>
+</section>
+<section id="dac-mode-switch-test">
+<h3>dac_mode_switch_test<a class="headerlink" href="#dac-mode-switch-test" title="Link to this heading"></a></h3>
+<p>Runs: 2</p>
+<ul class="simple">
+<li><p>Enable AC mode and let frames run.</p></li>
+<li><p>Write DC settings, then ENABLE.</p></li>
+<li><p>Check the next frame is the DC value.</p></li>
+<li><p>Enable AC mode again and let frames run.</p></li>
+</ul>
+<p>Features: dac_switchover, dac_data_values, dac_settings</p>
+</section>
+</section>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h2>
+<p><strong>dac_reg_rw</strong></p>
+<p>SPI reads and writes update the DAC register mirror.</p>
+<ul class="simple">
+<li><p>none</p></li>
+</ul>
+<p><strong>dac_switchover</strong></p>
+<p>ENABLE switches AC and DC modes at phase zero.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">m_scoreboard.cov.cg.cp_mode</span></code></p></li>
+</ul>
+<p><strong>dac_power_down</strong></p>
+<p>DAC5311 frames use power-down codes PD01 and PD10.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">m_dacp_cov.cg.cp_pd</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">m_dacn_cov.cg.cp_pd</span></code></p></li>
+</ul>
+<p><strong>dac_data_values</strong></p>
+<p>Normal frames (PD 00) carry an 8-bit data field.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">m_dacp_cov.cg.cp_data</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">m_dacn_cov.cg.cp_data</span></code></p></li>
+</ul>
+<p><strong>dac_settings</strong></p>
+<p>Settled frames are sampled with the mirrored frequency, clock divide, DC value, and mode.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">m_scoreboard.cov.cg.cp_freq</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">m_scoreboard.cov.cg.cp_div</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">m_scoreboard.cov.cg.cp_dc</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">m_scoreboard.cov.cg.cp_mode</span></code></p></li>
+</ul>
+</section>
+<section id="latest-regression">
+<h2>Latest regression<a class="headerlink" href="#latest-regression" title="Link to this heading"></a></h2>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Per-run results</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>test</p></th>
+<th class="head"><p>seed</p></th>
+<th class="head"><p>result</p></th>
+<th class="head"><p>uvm_error</p></th>
+<th class="head"><p>uvm_fatal</p></th>
+<th class="head"><p>coverage_pct</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>base_test</p></td>
+<td><p>1</p></td>
+<td><p>pass</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0.00</p></td>
+</tr>
+<tr class="row-odd"><td><p>reg_rw_test</p></td>
+<td><p>2</p></td>
+<td><p>pass</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>29.23</p></td>
+</tr>
+<tr class="row-even"><td><p>dac_freq_change_test</p></td>
+<td><p>3</p></td>
+<td><p>pass</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>32.46</p></td>
+</tr>
+<tr class="row-odd"><td><p>dac_mode_switch_test</p></td>
+<td><p>4</p></td>
+<td><p>pass</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>38.11</p></td>
+</tr>
+<tr class="row-even"><td><p>dac_mode_switch_test</p></td>
+<td><p>5</p></td>
+<td><p>pass</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>38.11</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="feature-summary">
+<h2>Feature summary<a class="headerlink" href="#feature-summary" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 46.7%" />
+<col style="width: 16.7%" />
+<col style="width: 16.7%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Passed</p></th>
+<th class="head"><p>Coverage %</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>dac_reg_rw</p></td>
+<td><p>SPI reads and writes update the DAC register mirror.</p></td>
+<td><p>1 / 1</p></td>
+<td><p>n/a</p></td>
+</tr>
+<tr class="row-odd"><td><p>dac_switchover</p></td>
+<td><p>ENABLE switches AC and DC modes at phase zero.</p></td>
+<td><p>4 / 4</p></td>
+<td><p>43.75</p></td>
+</tr>
+<tr class="row-even"><td><p>dac_power_down</p></td>
+<td><p>DAC5311 frames use power-down codes PD01 and PD10.</p></td>
+<td><p>1 / 1</p></td>
+<td><p>35.29</p></td>
+</tr>
+<tr class="row-odd"><td><p>dac_data_values</p></td>
+<td><p>Normal frames (PD 00) carry an 8-bit data field.</p></td>
+<td><p>3 / 3</p></td>
+<td><p>35.29</p></td>
+</tr>
+<tr class="row-even"><td><p>dac_settings</p></td>
+<td><p>Settled frames are sampled with the mirrored frequency, clock divide, DC value, and mode.</p></td>
+<td><p>4 / 4</p></td>
+<td><p>43.75</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-summary">
+<h2>Test summary<a class="headerlink" href="#test-summary" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 12.0%" />
+<col style="width: 12.0%" />
+<col style="width: 48.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Testcase</p></th>
+<th class="head"><p>Runs</p></th>
+<th class="head"><p>Passed</p></th>
+<th class="head"><p>Features</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>base_test</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-odd"><td><p>reg_rw_test</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+<td><p>dac_reg_rw, dac_switchover, dac_power_down, dac_settings</p></td>
+</tr>
+<tr class="row-even"><td><p>dac_freq_change_test</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+<td><p>dac_switchover, dac_data_values, dac_settings</p></td>
+</tr>
+<tr class="row-odd"><td><p>dac_mode_switch_test</p></td>
+<td><p>2</p></td>
+<td><p>2</p></td>
+<td><p>dac_switchover, dac_data_values, dac_settings</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="verification.html" class="btn btn-neutral float-left" title="Verification" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="modeling.html" class="btn btn-neutral float-right" title="Modeling" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Alex Knowlton.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

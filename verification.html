@@ -20,7 +20,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Modeling" href="modeling.html" />
+    <link rel="next" title="DV regression" href="dv_coverage.html" />
     <link rel="prev" title="Mixed-Signal PCB Design" href="pcb.html" /> 
 </head>
 
@@ -57,6 +57,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#test-list-and-status">Test List and Status</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="dv_coverage.html">DV regression</a></li>
 <li class="toctree-l1"><a class="reference internal" href="modeling.html">Modeling</a></li>
 </ul>
 
@@ -97,7 +98,8 @@ Register RTL comes from <code class="docutils literal notranslate"><span class="
 <li><p>System-level testbench with UVM. This ensures that the SPI interface can control the device as intended.
 It will also be used for randomized DAC outputs and ADC sampling. This will not check that SNR is correct,
 but should be able to check that the ADC sampling is a sine wave in the waveform viewer.
-UVM system tests are not part of <code class="docutils literal notranslate"><span class="pre">hdltest</span></code>.</p></li>
+UVM system tests are not part of <code class="docutils literal notranslate"><span class="pre">hdltest</span></code>.
+<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">uvm.regress</span></code> writes <a class="reference internal" href="dv_coverage.html"><span class="doc">DV regression</span></a> from the DV plan.</p></li>
 <li><p>Validation testbench with <code class="docutils literal notranslate"><span class="pre">pyserial</span></code>, Arduino, and Jupyter Notebook. Using PeakRDL, it should be possible
 to have an easy way of running <code class="docutils literal notranslate"><span class="pre">set</span></code> and <code class="docutils literal notranslate"><span class="pre">write</span></code> and <code class="docutils literal notranslate"><span class="pre">read</span></code>, similar to UVM syntax.</p></li>
 </ol>
@@ -206,7 +208,7 @@ stage of SAR state machine.</p></td>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="pcb.html" class="btn btn-neutral float-left" title="Mixed-Signal PCB Design" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="modeling.html" class="btn btn-neutral float-right" title="Modeling" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="dv_coverage.html" class="btn btn-neutral float-right" title="DV regression" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
