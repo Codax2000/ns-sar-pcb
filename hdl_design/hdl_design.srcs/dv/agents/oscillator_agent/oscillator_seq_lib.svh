@@ -53,7 +53,7 @@ class oscillator_single_packet_seq extends uvm_sequence #(oscillator_packet);
             frequency_int == pkt_frequency;
             disabled_state == pkt_disabled_state;
         };
-        
+
         `uvm_info(get_full_name(), $sformatf("New oscillator sequence: %s", pkt.sprint()), UVM_DEBUG)
 
         start_item(pkt);

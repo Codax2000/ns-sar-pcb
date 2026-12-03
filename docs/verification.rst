@@ -14,6 +14,7 @@ and so there will be three levels of verification.
    It will also be used for randomized DAC outputs and ADC sampling. This will not check that SNR is correct,
    but should be able to check that the ADC sampling is a sine wave in the waveform viewer.
    UVM system tests are not part of ``hdltest``.
+   ``make uvm.regress`` writes :doc:`dv_coverage` from the DV plan.
 3. Validation testbench with ``pyserial``, Arduino, and Jupyter Notebook. Using PeakRDL, it should be possible
    to have an easy way of running ``set`` and ``write`` and ``read``, similar to UVM syntax.
 

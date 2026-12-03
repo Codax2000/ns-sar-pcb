@@ -7,7 +7,7 @@ Includes the following classes:
 
 - <spi_env_cfg>
 - <spi_env>
-- <spi_reg_subscriber>
+- <spi_reg_predictor>
 
 */
 package spi_env_pkg;
@@ -18,7 +18,7 @@ package spi_env_pkg;
     import spi_agent_pkg::*;
 
     `include "spi_env_cfg.svh"
-    `include "spi_reg_subscriber.svh"
+    `include "spi_reg_predictor.svh"
     `include "spi_env.svh"
     
 endpackage

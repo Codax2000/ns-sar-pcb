@@ -20,12 +20,19 @@ class base_test extends uvm_test;
     // Agent configurations
     spi_agent_cfg                  m_adc_spi_agent_cfg;
     spi_agent_cfg                  m_dac_spi_agent_cfg;
+    spi_agent_cfg                  m_dacp_spi_cfg;
+    spi_agent_cfg                  m_dacn_spi_cfg;
     oscillator_agent_cfg           m_clk_agent_cfg;
     bit_bus_agent_cfg #(.WIDTH(1)) m_reset_agent_cfg;
 
     // Environments for different agents
     spi_env #(adc_regs) m_adc_spi_env;
     spi_env #(dac_regs) m_dac_spi_env;
+    spi_agent m_dacp_spi;
+    spi_agent m_dacn_spi;
+    dac_frame_coverage m_dacp_cov;
+    dac_frame_coverage m_dacn_cov;
+    dac_scoreboard m_scoreboard;
 
     // Agents for clock and reset
     bit_bus_agent #(.WIDTH(1))           m_reset_agent;
@@ -64,6 +71,8 @@ class base_test extends uvm_test;
         uvm_config_db #(spi_env_cfg #(dac_regs))::set(this, "m_dac_spi_env", "cfg", m_dac_spi_env_cfg);
         uvm_config_db #(oscillator_agent_cfg)::set(this, "m_clk_agent", "cfg", m_clk_agent_cfg);
         uvm_config_db #(bit_bus_agent_cfg #(1))::set(this, "m_reset_agent", "cfg", m_reset_agent_cfg);
+        uvm_config_db #(spi_agent_cfg)::set(this, "m_dacp_spi", "cfg", m_dacp_spi_cfg);
+        uvm_config_db #(spi_agent_cfg)::set(this, "m_dacn_spi", "cfg", m_dacn_spi_cfg);
 
         // Create agents and environments
         m_reset_agent = bit_bus_agent #(.WIDTH(1))::type_id::create("m_reset_agent", this);
@@ -71,17 +80,32 @@ class base_test extends uvm_test;
         
         factory = uvm_factory::get();
         factory.set_inst_override_by_type(
-            .original_type(spi_reg_subscriber::get_type()),
-            .override_type(adc_reg_subscriber::get_type()),
-            .full_inst_path("uvm_test_top.m_adc_spi_env.m_interposer")
+            .original_type(spi_reg_predictor::get_type()),
+            .override_type(adc_reg_predictor::get_type()),
+            .full_inst_path("uvm_test_top.m_adc_spi_env.m_spi_reg_predictor")
         );
         factory.set_inst_override_by_type(
-            .original_type(spi_reg_subscriber::get_type()),
-            .override_type(dac_reg_subscriber::get_type()),
-            .full_inst_path("uvm_test_top.m_dac_spi_env.m_interposer")
+            .original_type(spi_reg_predictor::get_type()),
+            .override_type(dac_reg_predictor::get_type()),
+            .full_inst_path("uvm_test_top.m_dac_spi_env.m_spi_reg_predictor")
         );
         m_adc_spi_env = spi_env #(adc_regs)::type_id::create("m_adc_spi_env", this);
         m_dac_spi_env = spi_env #(dac_regs)::type_id::create("m_dac_spi_env", this);
+        m_dacp_spi = spi_agent::type_id::create("m_dacp_spi", this);
+        m_dacn_spi = spi_agent::type_id::create("m_dacn_spi", this);
+        m_dacp_cov = dac_frame_coverage::type_id::create("m_dacp_cov", this);
+        m_dacn_cov = dac_frame_coverage::type_id::create("m_dacn_cov", this);
+        m_scoreboard = dac_scoreboard::type_id::create("m_scoreboard", this);
+    endfunction
+
+    virtual function void connect_phase(uvm_phase phase);
+        super.connect_phase(phase);
+        m_scoreboard.regmodel = m_dac_spi_env.regmodel;
+        m_dac_spi_env.m_spi_reg_predictor.ap.connect(m_scoreboard.reg_ap);
+        m_dacp_spi.monitor.mon_analysis_port.connect(m_scoreboard.dacp_ap);
+        m_dacn_spi.monitor.mon_analysis_port.connect(m_scoreboard.dacn_ap);
+        m_dacp_spi.monitor.mon_analysis_port.connect(m_dacp_cov.analysis_export);
+        m_dacn_spi.monitor.mon_analysis_port.connect(m_dacn_cov.analysis_export);
     endfunction
 
     // Function: create_base_test_config
@@ -123,6 +147,13 @@ class base_test extends uvm_test;
 
         m_dac_spi_env_cfg = spi_env_cfg #(dac_regs)::type_id::create("m_dac_spi_env_cfg");
         m_dac_spi_env_cfg.m_spi_agent_cfg = m_dac_spi_agent_cfg;
+
+        m_dacp_spi_cfg = spi_agent_cfg::type_id::create("m_dacp_spi_cfg");
+        m_dacp_spi_cfg.vif = m_top_cfg.vif_dacp;
+        m_dacp_spi_cfg.is_active = UVM_PASSIVE;
+        m_dacn_spi_cfg = spi_agent_cfg::type_id::create("m_dacn_spi_cfg");
+        m_dacn_spi_cfg.vif = m_top_cfg.vif_dacn;
+        m_dacn_spi_cfg.is_active = UVM_PASSIVE;
   
         // Oscillator agent config
         m_clk_agent_cfg = oscillator_agent_cfg::type_id::create("m_clk_agent_cfg");

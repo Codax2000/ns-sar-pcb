@@ -73,7 +73,8 @@ module dac5311_ctrl (
             end : shregn_load_dc
             else if (i_sine_valid && dacn_ac_en && (!shregn_busy)) begin : shregn_load_ac
                 shregn_load <= 1'b1;
-                shregn_din  <= {2'b00, (~i_sine + 8'h01), 6'h00};
+                // i_sine is offset-binary. 0 is signed -128; saturate to +127.
+                shregn_din  <= {2'b00, (i_sine == 8'h00) ? 8'hFF : (~i_sine + 8'h01), 6'h00};
             end : shregn_load_ac
             else begin : shregn_load_idle
                 shregn_load <= 1'b0;

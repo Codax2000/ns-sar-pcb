@@ -20,6 +20,7 @@
 addrmap chip_top {
     desc = "Top-level chip address map (DAC via AXI4-Lite, ADC+MEM via SPI)";
     default accesswidth = 8;
+    littleendian = true;
 
     // ADC register block + conversion memory — off-fabric, accessed via SPI.
     // RTL compiled separately with peakrdl-regblock + passthrough CPUIF.

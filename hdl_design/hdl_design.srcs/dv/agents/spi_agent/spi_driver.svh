@@ -29,10 +29,10 @@ class spi_driver extends uvm_driver #(spi_packet);
     endfunction
 
     virtual task run_phase(uvm_phase phase);
-        vif.csb = 1'b1; // SPI off to start
-        vif.mosi = 1'bz;
-        vif.scl = 1'bz;
-        
+        vif.csb_int = 1'b1;
+        vif.drive_csb = 1;
+        vif.drive_enable = 0;
+
         forever begin
             seq_item_port.get_next_item(req);
             `uvm_info(get_full_name(), $sformatf("Driving packet: %s", req.sprint()), UVM_LOW)
@@ -57,7 +57,7 @@ class spi_driver extends uvm_driver #(spi_packet);
         vif.scl_int = 0;
         vif.drive_enable = 1;
         #(half_period_ns);
-        vif.csb <= 1'b0;
+        vif.csb_int <= 1'b0;
 
         // Loop through every byte in the packet payload
         foreach (pkt.mosi[byte_idx]) begin
@@ -73,14 +73,14 @@ class spi_driver extends uvm_driver #(spi_packet);
                 #(half_period_ns);
                 vif.scl_int = 0;
             end
-            
+
             // Capture the received byte back into the transaction packet
             pkt.miso.push_back(rx_byte);
         end
 
         // De-assert Chip Select
         #(half_period_ns);
-        vif.csb <= 1'b1;
+        vif.csb_int <= 1'b1;
         #(half_period_ns);
         vif.drive_enable = 0;
         

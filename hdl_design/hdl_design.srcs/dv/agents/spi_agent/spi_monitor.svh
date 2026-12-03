@@ -29,7 +29,7 @@ class spi_monitor extends uvm_monitor;
     virtual task run_phase(uvm_phase phase);
         spi_packet item;
         forever begin
-            @(negedge vif.csb);
+            @(negedge vif.csb_obs);
             item = spi_packet::type_id::create("mon_packet");
             collect_transaction(item);
             `uvm_info(get_full_name(), $sformatf("Collected monitor packet: %s", item.sprint()), UVM_HIGH)
@@ -42,23 +42,32 @@ class spi_monitor extends uvm_monitor;
         logic [7:0] mosi_byte;
         logic [7:0] miso_byte;
 
-        bit_counter = 7;
+        bit partial;
 
-        while (!vif.csb) begin
-            @(posedge vif.scl or posedge vif.csb);
-            if (!vif.csb)
-                mosi_byte[bit_counter] = vif.mosi;
-            @(negedge vif.scl or posedge vif.csb);
-            if (!vif.csb)
-                miso_byte[bit_counter] = vif.miso;
+        bit_counter = 7;
+        partial = 0;
+
+        while (!vif.csb_obs) begin
+            @(posedge vif.scl_obs or posedge vif.csb_obs);
+            if (vif.csb_obs)
+                break;
+            mosi_byte[bit_counter] = vif.mosi_obs;
+            partial = 1;
+            @(negedge vif.scl_obs or posedge vif.csb_obs);
+            if (vif.csb_obs)
+                break;
+            miso_byte[bit_counter] = vif.miso;
             if (bit_counter == 0) begin
                 bit_counter = 7;
                 item.mosi.push_back(mosi_byte);
                 item.miso.push_back(miso_byte);
+                partial = 0;
             end
             else
                 bit_counter--;
         end
+        // CS rose before this byte was stored.
+        item.truncated = partial;
     endtask
 
 endclass
