@@ -78,12 +78,13 @@ serve:
 #     UVM_INC=$$UVM_HOME/src \
 #     UVM_DPI=<verilator>/test_regress/t/uvm/v2020_3_2/dpi/uvm_dpi.cc
 # ---------------------------------------------------------------------------
-UVM_TESTNAME ?= base_test
-VERILATOR    ?= verilator
-HDL          := hdl_design
-DV_F         := hdl_design.srcs/dv/dv_filelist.f
-RTL_F        := hdl_design.srcs/rtl/rtl_files.f
-UVM_BUILD    := $(HDL)/hdl_design.sim/verilator_build
+UVM_TESTNAME        ?= base_test
+VERILATOR           ?= verilator
+HDL                 := hdl_design
+DV_F                := hdl_design.srcs/dv/dv_filelist.f
+RTL_F               := hdl_design.srcs/rtl/rtl_files.f
+VERILATOR_SIM_BUILD := hdl_design.sim/verilator_build
+UVM_BUILD           := $(HDL)/$(VERILATOR_SIM_BUILD)
 
 uvm.build:
 	@test -n "$(UVM_SV)" && test -n "$(UVM_INC)" && test -n "$(UVM_DPI)"
@@ -93,7 +94,7 @@ uvm.build:
 		--x-assign 0 \
 		+define+UVM_NO_WAIT_FOR_NBA +define+UVM_POUND_ZERO_COUNT=8 \
 		--top-module uvm_tb_top \
-		-Mdir hdl_design.sim -o uvm_tb \
+		-Mdir $(VERILATOR_SIM_BUILD) -o uvm_tb \
 		+incdir+$(UVM_INC) \
 		$(UVM_SV) -f $(DV_F) -f $(RTL_F) $(UVM_DPI)
 
@@ -132,4 +133,5 @@ clean:
 	@rm -rf $(HDL_SIM)/sim_build $(HDL_SIM)/results.xml $(HDL_SIM)/verilator.log
 	@rm -rf $(UVM_BUILD)
 	@rm -rf .aider*
+	@rm -rf ./hdl_design/hdl_design.sim
 	@echo "[Makefile] Done."
