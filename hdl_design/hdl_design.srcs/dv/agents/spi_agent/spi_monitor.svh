@@ -29,7 +29,7 @@ class spi_monitor extends uvm_monitor;
     virtual task run_phase(uvm_phase phase);
         spi_packet item;
         forever begin
-            @(negedge vif.mon_csb);
+            @(negedge vif.csb_obs);
             item = spi_packet::type_id::create("mon_packet");
             collect_transaction(item);
             `uvm_info(get_full_name(), $sformatf("Collected monitor packet: %s", item.sprint()), UVM_HIGH)
@@ -47,14 +47,14 @@ class spi_monitor extends uvm_monitor;
         bit_counter = 7;
         partial = 0;
 
-        while (!vif.mon_csb) begin
-            @(posedge vif.mon_scl or posedge vif.mon_csb);
-            if (vif.mon_csb)
+        while (!vif.csb_obs) begin
+            @(posedge vif.scl_obs or posedge vif.csb_obs);
+            if (vif.csb_obs)
                 break;
-            mosi_byte[bit_counter] = vif.mon_mosi;
+            mosi_byte[bit_counter] = vif.mosi_obs;
             partial = 1;
-            @(negedge vif.mon_scl or posedge vif.mon_csb);
-            if (vif.mon_csb)
+            @(negedge vif.scl_obs or posedge vif.csb_obs);
+            if (vif.csb_obs)
                 break;
             miso_byte[bit_counter] = vif.miso;
             if (bit_counter == 0) begin
