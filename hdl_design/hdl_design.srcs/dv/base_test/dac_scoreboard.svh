@@ -20,10 +20,7 @@ class dac_scoreboard extends uvm_component;
     bit live[2];
     bit stream[2];
     bit pend[2];
-    bit saw_old[2];
     bit saw_trunc[2];
-    bit have_old[2];
-    int old_hold[2];
     int sw[2];
     bit mode_en[2];
     bit mode_ac[2];
@@ -61,13 +58,6 @@ class dac_scoreboard extends uvm_component;
 
     function void arm();
         int ch;
-        int hold[2];
-        bit keep[2];
-        for (ch = 0; ch < 2; ch++) begin
-            keep[ch] = live[ch] && stream[ch];
-            if (keep[ch])
-                hold[ch] = at(ch, ix[ch]);
-        end
         mdl = new();
         seq_p.delete();
         seq_n.delete();
@@ -75,10 +65,7 @@ class dac_scoreboard extends uvm_component;
         mdl.get_reset(DACP);
         for (ch = 0; ch < 2; ch++) begin
             sw[ch] = switch_of(ch);
-            have_old[ch] = keep[ch];
-            old_hold[ch] = hold[ch];
             pend[ch] = 1;
-            saw_old[ch] = 0;
             saw_trunc[ch] = 0;
             ix[ch] = 0;
         end
@@ -99,7 +86,7 @@ class dac_scoreboard extends uvm_component;
         if (!live[ch] && !pend[ch])
             return;
         if (t.truncated) begin
-            if (!pend[ch] || saw_old[ch] || saw_trunc[ch])
+            if (!pend[ch] || saw_trunc[ch])
                 `uvm_error(get_type_name(),
                     $sformatf("%s truncated frame", who))
             else
@@ -126,29 +113,19 @@ class dac_scoreboard extends uvm_component;
             return;
         end
         if (got == sw[ch]) begin
-            if (saw_old[ch])
-                how = "after one old frame";
-            else if (saw_trunc[ch])
+            if (saw_trunc[ch])
                 how = "after truncated frame";
             else
                 how = "immediate";
             `uvm_info(get_type_name(),
                 $sformatf("%s switchover %s (%0d)", who, how, got), UVM_LOW)
             pend[ch] = 0;
-            saw_old[ch] = 0;
             saw_trunc[ch] = 0;
-            have_old[ch] = 0;
             live[ch] = 1;
             stream[ch] = mode_ac[ch];
             ix[ch] = 1;
             compared++;
             cov.sample(ch);
-            return;
-        end
-        if (have_old[ch] && !saw_old[ch] && !saw_trunc[ch] &&
-                got == old_hold[ch]) begin
-            saw_old[ch] = 1;
-            compared++;
             return;
         end
         `uvm_error(get_type_name(), $sformatf(
