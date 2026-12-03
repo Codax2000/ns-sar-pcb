@@ -29,9 +29,9 @@ class spi_driver extends uvm_driver #(spi_packet);
     endfunction
 
     virtual task run_phase(uvm_phase phase);
-        vif.csb = 1'b1;
-        vif.scl = 1'b0;
-        vif.mosi = 1'b0;
+        vif.csb_int = 1'b1;
+        vif.drive_csb = 1;
+        vif.drive_enable = 0;
 
         forever begin
             seq_item_port.get_next_item(req);
@@ -54,9 +54,10 @@ class spi_driver extends uvm_driver #(spi_packet);
         pkt.miso.delete();
 
         // Assert Chip Select (Active Low)
-        vif.scl = 0;
+        vif.scl_int = 0;
+        vif.drive_enable = 1;
         #(half_period_ns);
-        vif.csb = 1'b0;
+        vif.csb_int <= 1'b0;
 
         // Loop through every byte in the packet payload
         foreach (pkt.mosi[byte_idx]) begin
@@ -65,12 +66,12 @@ class spi_driver extends uvm_driver #(spi_packet);
 
             // Shift out 8 bits (MSB first standard)
             for (int bit_idx = 7; bit_idx >= 0; bit_idx--) begin
-                vif.mosi = tx_byte[bit_idx];
+                vif.mosi_int = tx_byte[bit_idx];
                 #(half_period_ns);
-                vif.scl = 1;
+                vif.scl_int = 1;
                 rx_byte[bit_idx] = vif.miso;
                 #(half_period_ns);
-                vif.scl = 0;
+                vif.scl_int = 0;
             end
 
             // Capture the received byte back into the transaction packet
@@ -79,10 +80,9 @@ class spi_driver extends uvm_driver #(spi_packet);
 
         // De-assert Chip Select
         #(half_period_ns);
-        vif.csb = 1'b1;
+        vif.csb_int <= 1'b1;
         #(half_period_ns);
-        vif.scl = 1'b0;
-        vif.mosi = 1'b0;
+        vif.drive_enable = 0;
         
     endtask : drive_item
 
