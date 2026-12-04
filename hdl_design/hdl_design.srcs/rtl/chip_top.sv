@@ -116,21 +116,15 @@ module chip_top (
         .sinegen_dinn       (sinegen_dinn_buf)
     );
 
-    // adc_top is incomplete against the current spi / PeakRDL ADC outputs.
-    // Keep ADC ports commented above and idle the MISO mux for DAC-only sim.
-    assign adc_miso = 1'b0;
-    assign adc_miso_en = 1'b0;
-    // adc_top i_adc_top (
-    //     // system clock and reset
-    //     .sysclk(sysclk_buf),
-    //     .arst_n(arst_n_buf),
-    //     
-    //     // SPI interface    
-    //     .csb(adc_csb_buf),
-    //     .scl(scl_buf),
-    //     .mosi(mosi_buf),
-    //     .miso(adc_miso),
-    //     .miso_en(adc_miso_en)
-    // );
+    adc_top i_adc_top (
+        .sysclk(sysclk_buf),
+        .arst_n(arst_n_buf),
+
+        .csb    (adc_csb_buf),
+        .scl    (scl_buf),
+        .mosi   (mosi_buf),
+        .miso   (adc_miso),
+        .miso_en(adc_miso_en)
+    );
 
 endmodule
