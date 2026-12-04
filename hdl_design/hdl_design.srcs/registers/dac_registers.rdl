@@ -1,6 +1,6 @@
 addrmap dac_regs {
 
-    desc = "DAC sine gen register map. Software-writable registers other than ENABLE are double-buffered and take effect when ENABLE is written.";
+    desc = "DAC sine gen register map. Software-writable registers other than ENABLE and STATUS are double-buffered and take effect when ENABLE is written.";
     default regwidth=16;
     default accesswidth=16;
     littleendian = true;
@@ -50,8 +50,7 @@ addrmap dac_regs {
     } CLK_DIV;
 
     reg {
-        desc = "Double-buffered pulldown controls. dacp_power and dacn_power take effect when ENABLE is written. dsm_locked is hardware-written and is not buffered.";
-        buffer_writes = true;
+        desc = "Pulldown controls. dacp_power and dacn_power update when written. The datapath samples them on reset. dsm_locked is hardware-written.";
         field {
             desc="DACP pulldown strength when disabled. 0: 1 kOhm, 1: 100 kOhm";
         } dacp_power [0:0];
@@ -59,7 +58,7 @@ addrmap dac_regs {
             desc="DACN pulldown strength when disabled. 0: 1 kOhm, 1: 100 kOhm";
         } dacn_power [1:1];
         field {
-            desc="If 1, means delta-sigma modulator is warmed up after enable. Hardware-written and not double-buffered.";
+            desc="If 1, means delta-sigma modulator is warmed up after enable. Hardware-written.";
             sw=r;
             hw=w;
         } dsm_locked [4:4];
@@ -103,6 +102,5 @@ addrmap dac_regs {
     DACP_DC_VALUE->wbuffer_trigger = ENABLE;
     DACN_DC_VALUE->wbuffer_trigger = ENABLE;
     CLK_DIV->wbuffer_trigger = ENABLE;
-    STATUS->wbuffer_trigger = ENABLE;
     FREQUENCY->wbuffer_trigger = ENABLE;
 };

@@ -46,7 +46,9 @@ class dac_scoreboard extends uvm_component;
         on_frame(1, t);
     endfunction
 
-    // Only an ENABLE write arms a new mode. Other registers come from the mirror.
+    // Only an ENABLE write arms a new mode. Buffered registers commit into
+    // the mirror on that write. STATUS is not buffered, so its power bits
+    // are already current when ENABLE samples them.
     function void write_reg(spi_packet t);
         bit [14:0] address;
         if (t.mosi.size() < 2 || t.mosi[0][7])
@@ -152,6 +154,9 @@ class dac_scoreboard extends uvm_component;
 
     function int switch_of(int ch);
         bit power;
+        // Disabled channels send a power-down code. STATUS.dacp_power and
+        // STATUS.dacn_power are live in the mirror; the datapath samples
+        // them on the reset ENABLE causes.
         if (!mode_en[ch]) begin
             power = ch ? regmodel.STATUS.dacn_power.get_mirrored_value()
                        : regmodel.STATUS.dacp_power.get_mirrored_value();

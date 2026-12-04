@@ -213,14 +213,14 @@ package chip_regs_dv_pkg;
         endfunction : build
     endclass : dac_regs__CLK_DIV_wbuffer_trigger_9caa3f2d
 
-    // reg - dac_regs::STATUS_wbuffer_trigger_9caa3f2d
-    class dac_regs__STATUS_wbuffer_trigger_9caa3f2d extends uvm_reg;
-        `uvm_object_utils(dac_regs__STATUS_wbuffer_trigger_9caa3f2d)
+    // reg - dac_regs::STATUS
+    class dac_regs__STATUS extends uvm_reg;
+        `uvm_object_utils(dac_regs__STATUS)
         rand uvm_reg_field dacp_power;
         rand uvm_reg_field dacn_power;
         rand uvm_reg_field dsm_locked;
 
-        function new(string name = "dac_regs__STATUS_wbuffer_trigger_9caa3f2d");
+        function new(string name = "dac_regs__STATUS");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -232,7 +232,7 @@ package chip_regs_dv_pkg;
             this.dsm_locked = uvm_reg_field::type_id::create("dsm_locked");
             this.dsm_locked.configure(this, 1, 4, "RO", 1, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : dac_regs__STATUS_wbuffer_trigger_9caa3f2d
+    endclass : dac_regs__STATUS
 
     // reg - dac_regs::FREQUENCY_wbuffer_trigger_9caa3f2d
     class dac_regs__FREQUENCY_wbuffer_trigger_9caa3f2d extends uvm_reg;
@@ -283,7 +283,7 @@ package chip_regs_dv_pkg;
         rand dac_regs__dc_value_reg_wbuffer_trigger_9caa3f2d DACP_DC_VALUE;
         rand dac_regs__dc_value_reg_wbuffer_trigger_9caa3f2d DACN_DC_VALUE;
         rand dac_regs__CLK_DIV_wbuffer_trigger_9caa3f2d CLK_DIV;
-        rand dac_regs__STATUS_wbuffer_trigger_9caa3f2d STATUS;
+        rand dac_regs__STATUS STATUS;
         rand dac_regs__FREQUENCY_wbuffer_trigger_9caa3f2d FREQUENCY;
         rand dac_regs__ENABLE ENABLE;
 
@@ -313,7 +313,7 @@ package chip_regs_dv_pkg;
 
             this.CLK_DIV.build();
             this.default_map.add_reg(this.CLK_DIV, 'h6);
-            this.STATUS = dac_regs__STATUS_wbuffer_trigger_9caa3f2d::type_id::create("STATUS");
+            this.STATUS = dac_regs__STATUS::type_id::create("STATUS");
             this.STATUS.configure(this);
 
             this.STATUS.build();
