@@ -21,13 +21,13 @@ package chip_regs_dv_pkg;
         endfunction : build
     endclass : adc_regs__ADC_OUTPUT_MEM
 
-    // reg - adc_regs::active_passive_reg
-    class adc_regs__active_passive_reg extends uvm_reg;
-        `uvm_object_utils(adc_regs__active_passive_reg)
+    // reg - adc_regs::active_passive_reg_wbuffer_trigger_e01a9ba6
+    class adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6 extends uvm_reg;
+        `uvm_object_utils(adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6)
         rand uvm_reg_field N_ACTIVE_CYCLES;
         rand uvm_reg_field N_PASSIVE_CYCLES;
 
-        function new(string name = "adc_regs__active_passive_reg");
+        function new(string name = "adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -37,11 +37,11 @@ package chip_regs_dv_pkg;
             this.N_PASSIVE_CYCLES = uvm_reg_field::type_id::create("N_PASSIVE_CYCLES");
             this.N_PASSIVE_CYCLES.configure(this, 8, 8, "RW", 0, 'h0, 1, 1, 1);
         endfunction : build
-    endclass : adc_regs__active_passive_reg
+    endclass : adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6
 
-    // reg - adc_regs::FFT_CTRL
-    class adc_regs__FFT_CTRL extends uvm_reg;
-        `uvm_object_utils(adc_regs__FFT_CTRL)
+    // reg - adc_regs::FFT_CTRL_wbuffer_trigger_e01a9ba6
+    class adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6 extends uvm_reg;
+        `uvm_object_utils(adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6)
         rand uvm_reg_field OSR_POWER;
         rand uvm_reg_field NFFT_POWER;
         rand uvm_reg_field INCREMENTAL_MODE_EN;
@@ -50,7 +50,7 @@ package chip_regs_dv_pkg;
         rand uvm_reg_field DWA_EN;
         rand uvm_reg_field DELAY_LINE_CTRL;
 
-        function new(string name = "adc_regs__FFT_CTRL");
+        function new(string name = "adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -70,7 +70,7 @@ package chip_regs_dv_pkg;
             this.DELAY_LINE_CTRL = uvm_reg_field::type_id::create("DELAY_LINE_CTRL");
             this.DELAY_LINE_CTRL.configure(this, 4, 12, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : adc_regs__FFT_CTRL
+    endclass : adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6
 
     // reg - adc_regs::ADC_CTRL
     class adc_regs__ADC_CTRL extends uvm_reg;
@@ -115,10 +115,10 @@ package chip_regs_dv_pkg;
     class adc_regs extends uvm_reg_block;
         `uvm_object_utils(adc_regs)
         rand adc_regs__ADC_OUTPUT_MEM ADC_OUTPUT_MEM;
-        rand adc_regs__active_passive_reg SH_CTRL;
-        rand adc_regs__active_passive_reg INT1_CTRL;
-        rand adc_regs__active_passive_reg INT2_CTRL;
-        rand adc_regs__FFT_CTRL FFT_CTRL;
+        rand adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6 SH_CTRL;
+        rand adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6 INT1_CTRL;
+        rand adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6 INT2_CTRL;
+        rand adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6 FFT_CTRL;
         rand adc_regs__ADC_CTRL ADC_CTRL;
         rand adc_regs__CONVERSION_FLAGS CONVERSION_FLAGS;
 
@@ -132,22 +132,22 @@ package chip_regs_dv_pkg;
             this.ADC_OUTPUT_MEM.configure(this);
             this.ADC_OUTPUT_MEM.build();
             this.default_map.add_submap(this.ADC_OUTPUT_MEM.default_map, 'h0);
-            this.SH_CTRL = adc_regs__active_passive_reg::type_id::create("SH_CTRL");
+            this.SH_CTRL = adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6::type_id::create("SH_CTRL");
             this.SH_CTRL.configure(this);
 
             this.SH_CTRL.build();
             this.default_map.add_reg(this.SH_CTRL, 'h8000);
-            this.INT1_CTRL = adc_regs__active_passive_reg::type_id::create("INT1_CTRL");
+            this.INT1_CTRL = adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6::type_id::create("INT1_CTRL");
             this.INT1_CTRL.configure(this);
 
             this.INT1_CTRL.build();
             this.default_map.add_reg(this.INT1_CTRL, 'h8002);
-            this.INT2_CTRL = adc_regs__active_passive_reg::type_id::create("INT2_CTRL");
+            this.INT2_CTRL = adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6::type_id::create("INT2_CTRL");
             this.INT2_CTRL.configure(this);
 
             this.INT2_CTRL.build();
             this.default_map.add_reg(this.INT2_CTRL, 'h8004);
-            this.FFT_CTRL = adc_regs__FFT_CTRL::type_id::create("FFT_CTRL");
+            this.FFT_CTRL = adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6::type_id::create("FFT_CTRL");
             this.FFT_CTRL.configure(this);
 
             this.FFT_CTRL.build();

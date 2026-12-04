@@ -9,6 +9,7 @@ class dac_reg_predictor extends spi_reg_predictor;
     localparam int DACN_DC_VALUE_ADDR = 2;
     localparam int CLK_DIV_ADDR       = 3;
     localparam int FREQUENCY_ADDR     = 5;
+    localparam int ENABLE_ADDR        = 6;
 
     function new(string name = "dac_reg_predictor", uvm_component parent = null);
         super.new(name, parent);
@@ -21,6 +22,7 @@ class dac_reg_predictor extends spi_reg_predictor;
         add_buffered(DACN_DC_VALUE_ADDR);
         add_buffered(CLK_DIV_ADDR);
         add_buffered(FREQUENCY_ADDR);
+        set_trigger(ENABLE_ADDR);
     endfunction
 
 endclass : dac_reg_predictor

@@ -24,8 +24,10 @@ addrmap adc_regs {
         mementries=0x4000;
     } external ADC_OUTPUT_MEM;
 
-    // describe "active" and "passive" cycles of some ADC operation
+    // describe "active" and "passive" cycles of some ADC operation.
+    // Writes commit when ADC_CTRL is written.
     reg active_passive_reg {
+        buffer_writes = true;
         field {
             desc="Number of ADC clock cycles during which target will be active.";
             reset=0x1;
@@ -40,6 +42,8 @@ addrmap adc_regs {
     active_passive_reg INT2_CTRL;
 
     reg {
+        desc = "FFT conversion settings. Writes commit when ADC_CTRL is written.";
+        buffer_writes = true;
         field {
             desc="OSR power - configures ADC to have an oversampling ratio of 2^OSR_POWER. This allows an OSR of up to 128.";
         } OSR_POWER [2:0];
@@ -94,6 +98,13 @@ addrmap adc_regs {
             desc="If 1, means that the conversion settings were changed during the last conversion.";
         } PREVIOUS_CONVERSION_CORRUPTED [15:15];
     } CONVERSION_FLAGS;
+
+    // A write to ADC_CTRL commits the buffered configuration registers.
+    // That write is how software sets or clears START_CONVERSION.
+    SH_CTRL->wbuffer_trigger = ADC_CTRL;
+    INT1_CTRL->wbuffer_trigger = ADC_CTRL;
+    INT2_CTRL->wbuffer_trigger = ADC_CTRL;
+    FFT_CTRL->wbuffer_trigger = ADC_CTRL;
 
     // xilinx CLKGEN DRP registers, not used in tapeout
     /**
