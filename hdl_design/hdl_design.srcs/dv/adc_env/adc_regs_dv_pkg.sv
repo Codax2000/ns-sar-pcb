@@ -76,13 +76,13 @@ package adc_regs_dv_pkg;
         endfunction : build
     endclass : adc_regs__ADC_CTRL
 
-    // reg - adc_regs::CONVERSION_FLAGS
-    class adc_regs__CONVERSION_FLAGS extends uvm_reg;
-        `uvm_object_utils(adc_regs__CONVERSION_FLAGS)
+    // reg - adc_regs::STATUS
+    class adc_regs__STATUS extends uvm_reg;
+        `uvm_object_utils(adc_regs__STATUS)
         rand uvm_reg_field N_VALID_SAMPLES;
         rand uvm_reg_field PREVIOUS_CONVERSION_CORRUPTED;
 
-        function new(string name = "adc_regs__CONVERSION_FLAGS");
+        function new(string name = "adc_regs__STATUS");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -92,7 +92,7 @@ package adc_regs_dv_pkg;
             this.PREVIOUS_CONVERSION_CORRUPTED = uvm_reg_field::type_id::create("PREVIOUS_CONVERSION_CORRUPTED");
             this.PREVIOUS_CONVERSION_CORRUPTED.configure(this, 1, 15, "W1C", 1, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : adc_regs__CONVERSION_FLAGS
+    endclass : adc_regs__STATUS
 
     // mem - adc_regs::adc_output_mem
     class adc_regs__adc_output_mem extends uvm_reg_block;
@@ -119,7 +119,7 @@ package adc_regs_dv_pkg;
         rand adc_regs__active_passive_reg INT2_CTRL;
         rand adc_regs__FFT_CTRL FFT_CTRL;
         rand adc_regs__ADC_CTRL ADC_CTRL;
-        rand adc_regs__CONVERSION_FLAGS CONVERSION_FLAGS;
+        rand adc_regs__STATUS STATUS;
         rand adc_regs__adc_output_mem adc_output_mem;
 
         function new(string name = "adc_regs");
@@ -153,11 +153,11 @@ package adc_regs_dv_pkg;
 
             this.ADC_CTRL.build();
             this.default_map.add_reg(this.ADC_CTRL, 'h8);
-            this.CONVERSION_FLAGS = adc_regs__CONVERSION_FLAGS::type_id::create("CONVERSION_FLAGS");
-            this.CONVERSION_FLAGS.configure(this);
+            this.STATUS = adc_regs__STATUS::type_id::create("STATUS");
+            this.STATUS.configure(this);
 
-            this.CONVERSION_FLAGS.build();
-            this.default_map.add_reg(this.CONVERSION_FLAGS, 'ha);
+            this.STATUS.build();
+            this.default_map.add_reg(this.STATUS, 'ha);
             this.adc_output_mem = adc_regs__adc_output_mem::type_id::create("adc_output_mem");
             this.adc_output_mem.configure(this);
             this.adc_output_mem.build();

@@ -102,7 +102,7 @@ addrmap adc_regs {
             hwclr=true;
             desc="If 1, the conversion settings changed during the last conversion. Software writes 1 to clear it. Hardware can set or clear it.";
         } PREVIOUS_CONVERSION_CORRUPTED [15:15];
-    } CONVERSION_FLAGS;
+    } STATUS;
 
     // A write to ADC_CTRL commits the buffered configuration registers.
     // That write is how software sets or clears START_CONVERSION.
