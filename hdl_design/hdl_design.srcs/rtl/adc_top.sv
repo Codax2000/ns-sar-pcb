@@ -17,8 +17,10 @@ module adc_top (
     localparam logic        SYNC_RESET_RB                  = 1'b1;
     localparam logic [3:0]  MAIN_STATE_RB                  = 4'h5;
     localparam logic [14:0] N_VALID_SAMPLES                = 15'h1234;
-    localparam logic        PREVIOUS_CONVERSION_CORRUPTED  = 1'b1;
-    localparam logic        START_CONVERSION_HWCLR         = 1'b0;
+    localparam logic        PREVIOUS_CONVERSION_HWSET = 1'b1;
+    localparam logic        PREVIOUS_CONVERSION_HWCLR = 1'b0;
+    localparam logic        PREVIOUS_CONVERSION_NEXT  = 1'b0;
+    localparam logic        START_CONVERSION_HWCLR    = 1'b0;
 
     logic rst;
 
@@ -98,7 +100,8 @@ module adc_top (
     assign hwif_in.ADC_CTRL.SYNC_RESET_RB.next                    = SYNC_RESET_RB;
     assign hwif_in.ADC_CTRL.MAIN_STATE_RB.next                    = MAIN_STATE_RB;
     assign hwif_in.CONVERSION_FLAGS.N_VALID_SAMPLES.next = N_VALID_SAMPLES;
-    assign hwif_in.CONVERSION_FLAGS.PREVIOUS_CONVERSION_CORRUPTED.next =
-        PREVIOUS_CONVERSION_CORRUPTED;
+    assign hwif_in.CONVERSION_FLAGS.PREVIOUS_CONVERSION_CORRUPTED.hwset = PREVIOUS_CONVERSION_HWSET;
+    assign hwif_in.CONVERSION_FLAGS.PREVIOUS_CONVERSION_CORRUPTED.hwclr = PREVIOUS_CONVERSION_HWCLR;
+    assign hwif_in.CONVERSION_FLAGS.PREVIOUS_CONVERSION_CORRUPTED.next = PREVIOUS_CONVERSION_NEXT;
 
 endmodule

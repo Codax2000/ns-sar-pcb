@@ -107,7 +107,7 @@ package chip_regs_dv_pkg;
             this.N_VALID_SAMPLES = uvm_reg_field::type_id::create("N_VALID_SAMPLES");
             this.N_VALID_SAMPLES.configure(this, 15, 0, "RO", 1, 'h0, 1, 1, 0);
             this.PREVIOUS_CONVERSION_CORRUPTED = uvm_reg_field::type_id::create("PREVIOUS_CONVERSION_CORRUPTED");
-            this.PREVIOUS_CONVERSION_CORRUPTED.configure(this, 1, 15, "RO", 1, 'h0, 1, 1, 0);
+            this.PREVIOUS_CONVERSION_CORRUPTED.configure(this, 1, 15, "W1C", 1, 'h0, 1, 1, 0);
         endfunction : build
     endclass : adc_regs__CONVERSION_FLAGS
 

@@ -95,7 +95,12 @@ addrmap adc_regs {
             desc="The number of valid entries in ADC memory, from the last conversion. Again, this can only be 2^14.";
         } N_VALID_SAMPLES [14:0];
         field {
-            desc="If 1, means that the conversion settings were changed during the last conversion.";
+            sw=rw;
+            hw=rw;
+            onwrite=woclr;
+            hwset=true;
+            hwclr=true;
+            desc="If 1, the conversion settings changed during the last conversion. Software writes 1 to clear it. Hardware can set or clear it.";
         } PREVIOUS_CONVERSION_CORRUPTED [15:15];
     } CONVERSION_FLAGS;
 
