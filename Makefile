@@ -71,29 +71,34 @@ serve:
 	$(WAVE) $(HDL_SIM)/sim_build/$*/dump.vcd
 
 # ---------------------------------------------------------------------------
-# Verilator UVM simulation. Filelist paths are relative to hdl_design/.
+# Verilator UVM simulation. Working directory is
+# hdl_design/hdl_design.sim/tb_top/behav/verilator, the same depth as the
+# Vivado GUI directory behav/xsim. Filelist paths are relative to that
+# directory. uvm_tb_top.sv is passed on the command line, not in a file list.
 # Expect UVM_HOME / UVM_SV / UVM_INC / UVM_DPI from the environment
 # (e.g. `module load verilator verilator-uvm`). Example:
 #   make uvm.sim UVM_TESTNAME=reg_rw_test
 # ---------------------------------------------------------------------------
-UVM_TESTNAME        ?= base_test
-VERILATOR           ?= verilator
-HDL                 := hdl_design
-DV_F                := hdl_design.srcs/dv/dv_filelist.f
-RTL_F               := hdl_design.srcs/rtl/rtl_files.f
-VERILATOR_SIM_BUILD := hdl_design.sim/verilator_build
-UVM_BUILD           := $(HDL)/$(VERILATOR_SIM_BUILD)
+UVM_TESTNAME ?= base_test
+VERILATOR    ?= verilator
+HDL          := hdl_design
+# From behav/verilator or behav/xsim up to hdl_design/.
+SIM_UP       := ../../../../
+DV_F         := $(SIM_UP)hdl_design.srcs/dv/dv_filelist.f
+RTL_F        := $(SIM_UP)hdl_design.srcs/rtl/rtl_files.f
+UVM_TB       := $(SIM_UP)hdl_design.srcs/dv/tb/uvm_tb_top.sv
+UVM_BUILD    := $(HDL)/hdl_design.sim/tb_top/behav/verilator
 
 uvm.build:
 	mkdir -p $(UVM_BUILD)
-	cd $(HDL) && $(VERILATOR) --binary --timing --vpi --trace --trace-structs \
+	cd $(UVM_BUILD) && $(VERILATOR) --binary --timing --vpi --trace --trace-structs \
 		-j 1 -O0 -CFLAGS -O0 -Wno-fatal \
 		--x-assign 0 \
 		+define+UVM_NO_WAIT_FOR_NBA +define+UVM_POUND_ZERO_COUNT=8 \
 		--top-module uvm_tb_top \
-		-Mdir $(VERILATOR_SIM_BUILD) -o uvm_tb \
+		-Mdir . -o uvm_tb \
 		+incdir+$(UVM_INC) \
-		$(UVM_SV) -f $(DV_F) -f $(RTL_F) $(UVM_DPI)
+		$(UVM_SV) -f $(DV_F) -f $(RTL_F) $(UVM_TB) $(UVM_DPI)
 
 uvm.sim: uvm.build
 	cd $(UVM_BUILD) && ./uvm_tb +UVM_TESTNAME=$(UVM_TESTNAME) +UVM_NO_RELNOTES

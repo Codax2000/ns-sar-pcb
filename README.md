@@ -73,10 +73,10 @@ Load Verilator and UVM first so `UVM_HOME`, `UVM_SV`, `UVM_INC`, and `UVM_DPI` a
 
 | Action | Terminal Command | Behavior |
 | :--- | :--- | :--- |
-| Verilator UVM | `make uvm.sim UVM_TESTNAME=reg_rw_test` | Builds into `hdl_design/hdl_design.sim/verilator_build/` and runs `uvm_tb`. |
+| Verilator UVM | `make uvm.sim UVM_TESTNAME=reg_rw_test` | Builds into `hdl_design/hdl_design.sim/tb_top/behav/verilator/` and runs `uvm_tb`. |
 | Regression | `make uvm.regress` | One build, then every plan testcase for its `runs` count. |
 | Change test | set `UVM_TESTNAME=<name>` | Plusarg passed to the binary (`base_test` by default). |
-| Open waves | `make uvm.wave` | Opens `hdl_design/hdl_design.sim/verilator_build/dump.vcd` from the last run. |
+| Open waves | `make uvm.wave` | Opens `hdl_design/hdl_design.sim/tb_top/behav/verilator/dump.vcd` from the last run. |
 | Sim then waves | `make uvm.sim uvm.wave UVM_TESTNAME=reg_rw_test` | Run, then open the dump. |
 | Vivado batch | `make vivado.sim` | Placeholder (TODO). |
 

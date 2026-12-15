@@ -13,7 +13,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "hdl_design" / "hdl_design.srcs" / "dv" / "dv_plan.yaml"
-SIM_DIR = ROOT / "hdl_design" / "hdl_design.sim" / "verilator_build"
+SIM_DIR = ROOT / "hdl_design" / "hdl_design.sim" / "tb_top" / "behav" / "verilator"
 RST = ROOT / "docs" / "dv_coverage.rst"
 CSV_PATH = ROOT / "docs" / "dv_regression.csv"
 
