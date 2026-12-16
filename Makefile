@@ -22,7 +22,9 @@ UVM_PKG      := ./hdl_design/hdl_design.srcs/dv/chip_top_regs/chip_regs_dv_pkg.s
 ADC_SYNC     := ./hdl_design/hdl_design.srcs/rtl/registers/adc/adc_reg_sync.sv
 C_HEADER     := ./software/firmware/src/registers/chip_top_registers.h
 
-.PHONY: gen clean diagrams doc serve deploy uvm.build uvm.sim uvm.regress uvm.wave vivado.sim
+.PHONY: gen clean diagrams doc serve deploy \
+	uvm.build uvm.sim uvm.regress uvm.wave \
+	vivado.scripts vivado.build vivado.sim vivado.wave
 
 gen: clean
 	@mkdir -p $(DAC_RTL_DIR) $(ADC_RTL_DIR) $(dir $(UVM_PKG)) $(DOCS_IMG_DIR)
@@ -85,6 +87,7 @@ HDL          := hdl_design
 # From behav/verilator or behav/xsim up to hdl_design/.
 SIM_UP       := ../../../../
 DV_F         := $(SIM_UP)hdl_design.srcs/dv/dv_filelist.f
+DV_INCDIRS_F := $(SIM_UP)hdl_design.srcs/dv/verilator_incdirs.f
 RTL_F        := $(SIM_UP)hdl_design.srcs/rtl/rtl_files.f
 UVM_TB       := $(SIM_UP)hdl_design.srcs/dv/tb/uvm_tb_top.sv
 UVM_BUILD    := $(HDL)/hdl_design.sim/tb_top/behav/verilator
@@ -98,7 +101,7 @@ uvm.build:
 		--top-module uvm_tb_top \
 		-Mdir . -o uvm_tb \
 		+incdir+$(UVM_INC) \
-		$(UVM_SV) -f $(DV_F) -f $(RTL_F) $(UVM_TB) $(UVM_DPI)
+		$(UVM_SV) -f $(DV_INCDIRS_F) -f $(DV_F) -f $(RTL_F) $(UVM_TB) $(UVM_DPI)
 
 uvm.sim: uvm.build
 	cd $(UVM_BUILD) && ./uvm_tb +UVM_TESTNAME=$(UVM_TESTNAME) +UVM_NO_RELNOTES
@@ -111,8 +114,39 @@ uvm.regress: uvm.build
 uvm.wave:
 	$(WAVE) $(UVM_BUILD)/dump.vcd
 
-vivado.sim:
-	@echo "TODO: run UVM tests in Vivado"
+# ---------------------------------------------------------------------------
+# Vivado XSim UVM simulation. Same UVM_TESTNAME plusarg as uvm.sim.
+# Working directory is hdl_design/hdl_design.sim/tb_top/behav/xsim (Vivado's
+# generated scripts). Example:
+#   make vivado.sim UVM_TESTNAME=reg_rw_test
+# ---------------------------------------------------------------------------
+XSIM_BUILD   := $(HDL)/hdl_design.sim/tb_top/behav/xsim
+VIVADO       ?= vivado
+XSIM         ?= xsim
+SV_SEED      ?= random
+
+vivado.scripts:
+	mkdir -p $(XSIM_BUILD)
+	$(VIVADO) -mode batch -source scripts/vivado_export_xsim.tcl \
+		-log $(XSIM_BUILD)/vivado_export.log \
+		-journal $(XSIM_BUILD)/vivado_export.jou
+
+vivado.build: $(XSIM_BUILD)/compile.sh
+	cd $(XSIM_BUILD) && ./compile.sh && ./elaborate.sh
+
+$(XSIM_BUILD)/compile.sh:
+	@$(MAKE) vivado.scripts
+
+# Uses Vivado-generated simulate.sh + uvm_tb_top.tcl (log_wave -r / + run all
+# when the project has log_all_signals and runtime=all). Sed overrides the
+# hardcoded UVM_TESTNAME baked into simulate.sh from the project more_options.
+vivado.sim: vivado.build
+	sed -i 's/UVM_TESTNAME=[A-Za-z0-9_]*/UVM_TESTNAME=$(UVM_TESTNAME)/g' $(XSIM_BUILD)/simulate.sh
+	cd $(XSIM_BUILD) && ./simulate.sh
+
+# Opens the waveform database from the last vivado.sim run.
+vivado.wave:
+	cd $(XSIM_BUILD) && $(XSIM) --gui uvm_tb_top_behav.wdb
 
 # Local publish of docs/_build/html to the gh-pages branch.
 deploy:

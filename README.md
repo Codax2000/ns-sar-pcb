@@ -74,13 +74,14 @@ Load Verilator and UVM first so `UVM_HOME`, `UVM_SV`, `UVM_INC`, and `UVM_DPI` a
 | Action | Terminal Command | Behavior |
 | :--- | :--- | :--- |
 | Verilator UVM | `make uvm.sim UVM_TESTNAME=reg_rw_test` | Builds into `hdl_design/hdl_design.sim/tb_top/behav/verilator/` and runs `uvm_tb`. |
-| Regression | `make uvm.regress` | One build, then every plan testcase for its `runs` count. |
-| Change test | set `UVM_TESTNAME=<name>` | Plusarg passed to the binary (`base_test` by default). |
-| Open waves | `make uvm.wave` | Opens `hdl_design/hdl_design.sim/tb_top/behav/verilator/dump.vcd` from the last run. |
-| Sim then waves | `make uvm.sim uvm.wave UVM_TESTNAME=reg_rw_test` | Run, then open the dump. |
-| Vivado batch | `make vivado.sim` | Placeholder (TODO). |
+| Vivado UVM | `make vivado.sim UVM_TESTNAME=reg_rw_test` | Compiles/elaborates/simulates via Vivado-generated scripts in `…/behav/xsim/`. |
+| Regression | `make uvm.regress` | One build, then every plan testcase for its `runs` count (Verilator). |
+| Change test | set `UVM_TESTNAME=<name>` | Plusarg passed to either simulator (`base_test` by default). |
+| Open Verilator waves | `make uvm.wave` | Opens `hdl_design/hdl_design.sim/tb_top/behav/verilator/dump.vcd` from the last run. |
+| Open Vivado waves | `make vivado.wave` | Opens `uvm_tb_top_behav.wdb` from the last `vivado.sim` in the XSim GUI. |
+| Sim then waves | `make uvm.sim uvm.wave UVM_TESTNAME=reg_rw_test` | Run Verilator, then open the dump. |
 
-Override `VERILATOR`, `UVM_HOME`, `UVM_SV`, `UVM_INC`, or `UVM_DPI` only when not using the module (or equivalent env). For GUI UVM, use the Vivado section above.
+Override `VERILATOR`, `UVM_HOME`, `UVM_SV`, `UVM_INC`, or `UVM_DPI` only when not using the module (or equivalent env). For GUI UVM inside Vivado, use the Vivado section above.
 
 ## Cleanup
 
