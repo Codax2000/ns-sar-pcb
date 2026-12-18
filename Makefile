@@ -127,14 +127,21 @@ SV_SEED      ?= random
 
 vivado.scripts:
 	mkdir -p $(XSIM_BUILD)
-	$(VIVADO) -mode batch -source scripts/vivado_export_xsim.tcl \
+	printf '%s\n' \
+		'if {[catch {' \
+		'  open_project $(HDL)/hdl_design.xpr' \
+		'  launch_simulation -mode behavioral -scripts_only -simset tb_top' \
+		'  close_project' \
+		'} err]} { puts stderr $$err; exit 1 }' \
+		'exit 0' \
+	| $(VIVADO) -mode tcl \
 		-log $(XSIM_BUILD)/vivado_export.log \
 		-journal $(XSIM_BUILD)/vivado_export.jou
 
 vivado.build: $(XSIM_BUILD)/compile.sh
 	cd $(XSIM_BUILD) && ./compile.sh && ./elaborate.sh
 
-$(XSIM_BUILD)/compile.sh:
+$(XSIM_BUILD)/compile.sh: $(HDL)/hdl_design.xpr
 	@$(MAKE) vivado.scripts
 
 # Uses Vivado-generated simulate.sh + uvm_tb_top.tcl (log_wave -r / + run all
