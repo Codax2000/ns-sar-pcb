@@ -35,9 +35,10 @@ testcases:
     runs: 1
   reg_rw_test:
     description:
-      - Write ENABLE.dacp_enable to 1.
-      - Read AC_CONFIG back through the mirror.
-      - Check dacp_enable with UVM_CHECK.
+      - Randomize the DAC registers and write them.
+      - Write ENABLE so the buffered values commit.
+      - Read AC_CONFIG, DC values, CLK_DIV, STATUS, FREQUENCY, and ENABLE back.
+      - Check each readback against the value written.
     features:
       - dac_reg_rw
       - dac_switchover
@@ -46,9 +47,9 @@ testcases:
     runs: 1
   dac_freq_change_test:
     description:
-      - Write AC_CONFIG 0x00F8 and frequency 16384, then ENABLE.
+      - Randomize an AC setting with both DACs enabled and a nonzero frequency, then ENABLE.
       - Wait until four compared frames have passed.
-      - Write AC_CONFIG 0x00E4 and frequency 4096, then ENABLE.
+      - Randomize a second AC setting with a different frequency, then ENABLE.
       - Wait until four more compared frames have passed.
     features:
       - dac_switchover
@@ -57,12 +58,48 @@ testcases:
     runs: 1
   dac_mode_switch_test:
     description:
-      - Enable AC mode and let frames run.
-      - Write DC settings, then ENABLE.
-      - Check the next frame is the DC value.
-      - Enable AC mode again and let frames run.
+      - Randomize AC settings, enable AC, and let frames run.
+      - Randomize DC values, write DC mode, then ENABLE.
+      - Check the next frames against the DC values.
+      - Randomize AC settings again, enable AC, and let frames run.
     features:
       - dac_switchover
       - dac_data_values
       - dac_settings
     runs: 2
+  dac_dc_test:
+    description:
+      - Write 500 randomized DAC settings.
+      - At least one setting is DC mode, with that DAC enabled or disabled.
+      - After each ENABLE, wait for the compared DAC frames.
+    features:
+      - dac_switchover
+      - dac_data_values
+      - dac_power_down
+      - dac_settings
+    runs: 1
+  dac_ac_test:
+    description:
+      - Write 10 randomized DAC settings.
+      - At least one setting has a DAC enabled in AC mode.
+      - Delta-sigma, power-down, and the other DAC fields may be randomized.
+      - After each ENABLE, wait for the compared DAC frames.
+    features:
+      - dac_switchover
+      - dac_data_values
+      - dac_power_down
+      - dac_settings
+    runs: 1
+  dac_dsm_lock_test:
+    description:
+      - Randomize a nonzero frequency with at least one DAC enabled in AC mode and the delta-sigma modulator enabled.
+      - Count DAC output frames on an AC channel.
+      - Until 950 frames, read STATUS.dsm_locked and check that it is 0.
+      - A watchdog thread raises UVM_FATAL if the frame count does not reach 950.
+      - Wait 60 more DAC output frames.
+      - Predict STATUS.dsm_locked as 1 and read it back.
+    features:
+      - dac_switchover
+      - dac_data_values
+      - dac_settings
+    runs: 1
