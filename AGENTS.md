@@ -76,13 +76,17 @@ a placeholder; `*.wave` needs gtkwave).
 
 ## Troubleshooting
 
-If `.venv/bin/` console script wrappers fail with a missing-interpreter
-or broken-shebang error (for example when `.venv` was created at
-another mount path), rewrite the wrappers with:
+If `.venv` was created at another mount path, wrapper shebangs and
+`.venv/bin/activate` can still point at the old location. Recreate the
+environment so both are rewritten:
 
 ```text
-uv sync --reinstall
+uv venv --clear
+uv sync --group dev
 ```
 
-Plain `uv sync` leaves the stale shebangs in place. On Windows the
-same wrappers live under `.venv\Scripts\`.
+`uv sync --reinstall` updates the wrapper shebangs, but it leaves the
+stale `VIRTUAL_ENV=` path in `.venv/bin/activate`, so
+`source .venv/bin/activate && peakrdl --version` can still fail with
+`peakrdl: command not found`. On Windows the activate script is
+`.venv\Scripts\activate`.
