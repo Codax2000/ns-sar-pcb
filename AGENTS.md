@@ -71,8 +71,8 @@ and `%.sim`. Those recipes call `python` for `.py` files and the
 installed tools by name.
 
 Skip targets that need external EDA tools when those tools are missing
-(`uvm.*` needs Verilator and UVM environment variables; `vivado.sim` is
-a placeholder; `*.wave` needs gtkwave).
+(`uvm.*` needs Verilator and UVM environment variables; `vivado.*`
+needs Vivado; `*.wave` needs gtkwave or XSim).
 
 ## Troubleshooting
 

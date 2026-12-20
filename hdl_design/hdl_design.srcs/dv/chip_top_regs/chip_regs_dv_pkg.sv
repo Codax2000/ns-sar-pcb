@@ -21,13 +21,13 @@ package chip_regs_dv_pkg;
         endfunction : build
     endclass : adc_regs__ADC_OUTPUT_MEM
 
-    // reg - adc_regs::active_passive_reg
-    class adc_regs__active_passive_reg extends uvm_reg;
-        `uvm_object_utils(adc_regs__active_passive_reg)
+    // reg - adc_regs::active_passive_reg_wbuffer_trigger_e01a9ba6
+    class adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6 extends uvm_reg;
+        `uvm_object_utils(adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6)
         rand uvm_reg_field N_ACTIVE_CYCLES;
         rand uvm_reg_field N_PASSIVE_CYCLES;
 
-        function new(string name = "adc_regs__active_passive_reg");
+        function new(string name = "adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -37,11 +37,11 @@ package chip_regs_dv_pkg;
             this.N_PASSIVE_CYCLES = uvm_reg_field::type_id::create("N_PASSIVE_CYCLES");
             this.N_PASSIVE_CYCLES.configure(this, 8, 8, "RW", 0, 'h0, 1, 1, 1);
         endfunction : build
-    endclass : adc_regs__active_passive_reg
+    endclass : adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6
 
-    // reg - adc_regs::FFT_CTRL
-    class adc_regs__FFT_CTRL extends uvm_reg;
-        `uvm_object_utils(adc_regs__FFT_CTRL)
+    // reg - adc_regs::FFT_CTRL_wbuffer_trigger_e01a9ba6
+    class adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6 extends uvm_reg;
+        `uvm_object_utils(adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6)
         rand uvm_reg_field OSR_POWER;
         rand uvm_reg_field NFFT_POWER;
         rand uvm_reg_field INCREMENTAL_MODE_EN;
@@ -50,7 +50,7 @@ package chip_regs_dv_pkg;
         rand uvm_reg_field DWA_EN;
         rand uvm_reg_field DELAY_LINE_CTRL;
 
-        function new(string name = "adc_regs__FFT_CTRL");
+        function new(string name = "adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -70,7 +70,7 @@ package chip_regs_dv_pkg;
             this.DELAY_LINE_CTRL = uvm_reg_field::type_id::create("DELAY_LINE_CTRL");
             this.DELAY_LINE_CTRL.configure(this, 4, 12, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : adc_regs__FFT_CTRL
+    endclass : adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6
 
     // reg - adc_regs::ADC_CTRL
     class adc_regs__ADC_CTRL extends uvm_reg;
@@ -93,13 +93,13 @@ package chip_regs_dv_pkg;
         endfunction : build
     endclass : adc_regs__ADC_CTRL
 
-    // reg - adc_regs::CONVERSION_FLAGS
-    class adc_regs__CONVERSION_FLAGS extends uvm_reg;
-        `uvm_object_utils(adc_regs__CONVERSION_FLAGS)
+    // reg - adc_regs::STATUS
+    class adc_regs__STATUS extends uvm_reg;
+        `uvm_object_utils(adc_regs__STATUS)
         rand uvm_reg_field N_VALID_SAMPLES;
         rand uvm_reg_field PREVIOUS_CONVERSION_CORRUPTED;
 
-        function new(string name = "adc_regs__CONVERSION_FLAGS");
+        function new(string name = "adc_regs__STATUS");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -107,20 +107,20 @@ package chip_regs_dv_pkg;
             this.N_VALID_SAMPLES = uvm_reg_field::type_id::create("N_VALID_SAMPLES");
             this.N_VALID_SAMPLES.configure(this, 15, 0, "RO", 1, 'h0, 1, 1, 0);
             this.PREVIOUS_CONVERSION_CORRUPTED = uvm_reg_field::type_id::create("PREVIOUS_CONVERSION_CORRUPTED");
-            this.PREVIOUS_CONVERSION_CORRUPTED.configure(this, 1, 15, "RO", 1, 'h0, 1, 1, 0);
+            this.PREVIOUS_CONVERSION_CORRUPTED.configure(this, 1, 15, "W1C", 1, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : adc_regs__CONVERSION_FLAGS
+    endclass : adc_regs__STATUS
 
     // addrmap - adc_regs
     class adc_regs extends uvm_reg_block;
         `uvm_object_utils(adc_regs)
         rand adc_regs__ADC_OUTPUT_MEM ADC_OUTPUT_MEM;
-        rand adc_regs__active_passive_reg SH_CTRL;
-        rand adc_regs__active_passive_reg INT1_CTRL;
-        rand adc_regs__active_passive_reg INT2_CTRL;
-        rand adc_regs__FFT_CTRL FFT_CTRL;
+        rand adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6 SH_CTRL;
+        rand adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6 INT1_CTRL;
+        rand adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6 INT2_CTRL;
+        rand adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6 FFT_CTRL;
         rand adc_regs__ADC_CTRL ADC_CTRL;
-        rand adc_regs__CONVERSION_FLAGS CONVERSION_FLAGS;
+        rand adc_regs__STATUS STATUS;
 
         function new(string name = "adc_regs");
             super.new(name);
@@ -132,22 +132,22 @@ package chip_regs_dv_pkg;
             this.ADC_OUTPUT_MEM.configure(this);
             this.ADC_OUTPUT_MEM.build();
             this.default_map.add_submap(this.ADC_OUTPUT_MEM.default_map, 'h0);
-            this.SH_CTRL = adc_regs__active_passive_reg::type_id::create("SH_CTRL");
+            this.SH_CTRL = adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6::type_id::create("SH_CTRL");
             this.SH_CTRL.configure(this);
 
             this.SH_CTRL.build();
             this.default_map.add_reg(this.SH_CTRL, 'h8000);
-            this.INT1_CTRL = adc_regs__active_passive_reg::type_id::create("INT1_CTRL");
+            this.INT1_CTRL = adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6::type_id::create("INT1_CTRL");
             this.INT1_CTRL.configure(this);
 
             this.INT1_CTRL.build();
             this.default_map.add_reg(this.INT1_CTRL, 'h8002);
-            this.INT2_CTRL = adc_regs__active_passive_reg::type_id::create("INT2_CTRL");
+            this.INT2_CTRL = adc_regs__active_passive_reg_wbuffer_trigger_e01a9ba6::type_id::create("INT2_CTRL");
             this.INT2_CTRL.configure(this);
 
             this.INT2_CTRL.build();
             this.default_map.add_reg(this.INT2_CTRL, 'h8004);
-            this.FFT_CTRL = adc_regs__FFT_CTRL::type_id::create("FFT_CTRL");
+            this.FFT_CTRL = adc_regs__FFT_CTRL_wbuffer_trigger_e01a9ba6::type_id::create("FFT_CTRL");
             this.FFT_CTRL.configure(this);
 
             this.FFT_CTRL.build();
@@ -157,11 +157,11 @@ package chip_regs_dv_pkg;
 
             this.ADC_CTRL.build();
             this.default_map.add_reg(this.ADC_CTRL, 'h8008);
-            this.CONVERSION_FLAGS = adc_regs__CONVERSION_FLAGS::type_id::create("CONVERSION_FLAGS");
-            this.CONVERSION_FLAGS.configure(this);
+            this.STATUS = adc_regs__STATUS::type_id::create("STATUS");
+            this.STATUS.configure(this);
 
-            this.CONVERSION_FLAGS.build();
-            this.default_map.add_reg(this.CONVERSION_FLAGS, 'h800a);
+            this.STATUS.build();
+            this.default_map.add_reg(this.STATUS, 'h800a);
         endfunction : build
     endclass : adc_regs
 
@@ -213,14 +213,14 @@ package chip_regs_dv_pkg;
         endfunction : build
     endclass : dac_regs__CLK_DIV_wbuffer_trigger_9caa3f2d
 
-    // reg - dac_regs::STATUS_wbuffer_trigger_9caa3f2d
-    class dac_regs__STATUS_wbuffer_trigger_9caa3f2d extends uvm_reg;
-        `uvm_object_utils(dac_regs__STATUS_wbuffer_trigger_9caa3f2d)
+    // reg - dac_regs::STATUS
+    class dac_regs__STATUS extends uvm_reg;
+        `uvm_object_utils(dac_regs__STATUS)
         rand uvm_reg_field dacp_power;
         rand uvm_reg_field dacn_power;
         rand uvm_reg_field dsm_locked;
 
-        function new(string name = "dac_regs__STATUS_wbuffer_trigger_9caa3f2d");
+        function new(string name = "dac_regs__STATUS");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -232,7 +232,7 @@ package chip_regs_dv_pkg;
             this.dsm_locked = uvm_reg_field::type_id::create("dsm_locked");
             this.dsm_locked.configure(this, 1, 4, "RO", 1, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : dac_regs__STATUS_wbuffer_trigger_9caa3f2d
+    endclass : dac_regs__STATUS
 
     // reg - dac_regs::FREQUENCY_wbuffer_trigger_9caa3f2d
     class dac_regs__FREQUENCY_wbuffer_trigger_9caa3f2d extends uvm_reg;
@@ -283,7 +283,7 @@ package chip_regs_dv_pkg;
         rand dac_regs__dc_value_reg_wbuffer_trigger_9caa3f2d DACP_DC_VALUE;
         rand dac_regs__dc_value_reg_wbuffer_trigger_9caa3f2d DACN_DC_VALUE;
         rand dac_regs__CLK_DIV_wbuffer_trigger_9caa3f2d CLK_DIV;
-        rand dac_regs__STATUS_wbuffer_trigger_9caa3f2d STATUS;
+        rand dac_regs__STATUS STATUS;
         rand dac_regs__FREQUENCY_wbuffer_trigger_9caa3f2d FREQUENCY;
         rand dac_regs__ENABLE ENABLE;
 
@@ -313,7 +313,7 @@ package chip_regs_dv_pkg;
 
             this.CLK_DIV.build();
             this.default_map.add_reg(this.CLK_DIV, 'h6);
-            this.STATUS = dac_regs__STATUS_wbuffer_trigger_9caa3f2d::type_id::create("STATUS");
+            this.STATUS = dac_regs__STATUS::type_id::create("STATUS");
             this.STATUS.configure(this);
 
             this.STATUS.build();

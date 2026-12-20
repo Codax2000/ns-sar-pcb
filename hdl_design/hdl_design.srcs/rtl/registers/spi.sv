@@ -131,13 +131,21 @@ module spi (
     assign if_addr    = sync_addr;
     assign if_wr_data = sync_wr_data;
 
-    // Latch and hold read data in sysclk. The SPI shift register only
-    // samples this when a request is in flight, so holding indefinitely
-    // is enough (see docs/hdl.rst SPI CDC).
+    // The register block registers read data, so it is valid the cycle
+    // after if_req. Hold that word for the SPI shift register.
+    logic if_req_d;
+
+    always_ff @(posedge sysclk) begin
+        if (rst)
+            if_req_d <= 1'b0;
+        else
+            if_req_d <= if_req;
+    end
+
     always_ff @(posedge sysclk) begin
         if (rst)
             if_rd_data_held <= '0;
-        else if (if_req)
+        else if (if_req_d)
             if_rd_data_held <= if_rd_data;
     end
 
