@@ -1,10 +1,12 @@
 # ---------------------------------------------------------------------------
 # Documentation and Register Generation
 # ---------------------------------------------------------------------------
+# Call `python` and installed CLI tools by name from PATH. That works
+# with an activated virtualenv (`make <target>`) and with
+# `uv run make <target>` on Linux and Windows.
 
 IMG_SCRIPT   := ./scripts/diagrams.py
 HDL_SIM      := scripts/hdl_sim
-PYTEST       ?= uv run pytest
 WAVE         ?= gtkwave
 
 # RDL Source Specs
@@ -22,9 +24,9 @@ UVM_PKG      := ./hdl_design/hdl_design.srcs/dv/chip_top_regs/chip_regs_dv_pkg.s
 ADC_SYNC     := ./hdl_design/hdl_design.srcs/rtl/registers/adc/adc_reg_sync.sv
 C_HEADER     := ./software/firmware/src/registers/chip_top_registers.h
 
-.PHONY: gen clean diagrams doc serve deploy \
-	uvm.build uvm.sim uvm.regress uvm.wave \
-	vivado.scripts vivado.build vivado.sim vivado.wave
+.PHONY: gen clean diagrams doc serve test deploy
+.PHONY: uvm.build uvm.sim uvm.regress uvm.wave
+.PHONY: vivado.scripts vivado.build vivado.sim vivado.wave
 
 gen: clean
 	@mkdir -p $(DAC_RTL_DIR) $(ADC_RTL_DIR) $(dir $(UVM_PKG)) $(DOCS_IMG_DIR)
@@ -54,10 +56,14 @@ diagrams:
 
 # HTML docs. Pushes to main publish the same build via .github/workflows/docs.yml.
 doc: diagrams
-	python -m sphinx.cmd.build -b html docs docs/_build/html
+	sphinx-build -b html docs docs/_build/html
 
 serve:
 	python -m http.server --directory docs/_build/html
+
+# Model unit tests (no HDL simulator required).
+test:
+	pytest scripts/models
 
 # ---------------------------------------------------------------------------
 # Cocotb + Verilator block-level tests via pytest. Examples:
@@ -67,7 +73,7 @@ serve:
 #   make spi.sim spi.wave -> run, then open dump.vcd in gtkwave
 # ---------------------------------------------------------------------------
 %.sim:
-	$(PYTEST) $(HDL_SIM)/test_cocotb.py -k "$*"
+	pytest $(HDL_SIM)/test_cocotb.py -k "$*"
 
 %.wave:
 	$(WAVE) $(HDL_SIM)/sim_build/$*/dump.vcd
@@ -108,7 +114,7 @@ uvm.sim: uvm.build
 
 # One build, then every plan testcase for its ``runs`` count.
 uvm.regress: uvm.build
-	uv run python scripts/uvm_regress.py
+	python scripts/uvm_regress.py
 
 # Opens the dump left by the last uvm.sim run (dump.vcd in $(UVM_BUILD)).
 uvm.wave:

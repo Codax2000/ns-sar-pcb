@@ -1,6 +1,7 @@
 """Behavioral models for the fixed-point datapath, CORDIC, DAC, and SAR.
 
-``uv sync`` installs this package. From the repository root::
+``uv sync`` installs this package. From the repository root, with the
+virtual environment activated or via ``uv run``::
 
-    uv run python -m models.sinegen_dac
+    python -m models.sinegen_dac
 """
