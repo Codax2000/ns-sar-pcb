@@ -1,10 +1,15 @@
 # ---------------------------------------------------------------------------
 # Documentation and Register Generation
 # ---------------------------------------------------------------------------
+# Invoke Python as `$(PYTHON)` (default: `python` from PATH) and package
+# CLIs as `$(PYTHON) -m <module>`. That works with an activated venv and
+# with `uv run make <target>` on Linux and Windows, and it survives
+# relocated virtualenvs whose console-script shebangs are stale.
 
+PYTHON       ?= python
 IMG_SCRIPT   := ./scripts/diagrams.py
 HDL_SIM      := scripts/hdl_sim
-PYTEST       ?= uv run pytest
+PYTEST       ?= $(PYTHON) -m pytest
 WAVE         ?= gtkwave
 
 # RDL Source Specs
@@ -22,40 +27,45 @@ UVM_PKG      := ./hdl_design/hdl_design.srcs/dv/chip_top_regs/chip_regs_dv_pkg.s
 ADC_SYNC     := ./hdl_design/hdl_design.srcs/rtl/registers/adc/adc_reg_sync.sv
 C_HEADER     := ./software/firmware/src/registers/chip_top_registers.h
 
-.PHONY: gen clean diagrams doc serve deploy uvm.build uvm.sim uvm.regress uvm.wave vivado.sim
+.PHONY: gen clean diagrams doc serve test deploy
+.PHONY: uvm.build uvm.sim uvm.regress uvm.wave vivado.sim
 
 gen: clean
 	@mkdir -p $(DAC_RTL_DIR) $(ADC_RTL_DIR) $(dir $(UVM_PKG)) $(DOCS_IMG_DIR)
-	peakrdl regblock $(UDP_SPEC) $(DAC_SPEC) \
+	$(PYTHON) -m peakrdl regblock $(UDP_SPEC) $(DAC_SPEC) \
 		-o $(DAC_RTL_DIR) \
 		--cpuif passthrough \
 		--module-name dac_regs_mod \
 		--hwif-report \
 		--rt-read-response
-	peakrdl regblock $(UDP_SPEC) $(ADC_SPEC) \
+	$(PYTHON) -m peakrdl regblock $(UDP_SPEC) $(ADC_SPEC) \
 		-o $(ADC_RTL_DIR) \
 		--cpuif passthrough \
 		--module-name adc_regs_mod \
 		--hwif-report \
 		--rt-read-response
-	peakrdl uvm $(UDP_SPEC) $(ADC_SPEC) $(DAC_SPEC) $(TOP_SPEC) \
+	$(PYTHON) -m peakrdl uvm $(UDP_SPEC) $(ADC_SPEC) $(DAC_SPEC) $(TOP_SPEC) \
 		-t chip_top \
 		-o $(UVM_PKG) \
 		--use-factory
-	@python $(IMG_SCRIPT)
+	@$(PYTHON) $(IMG_SCRIPT)
 	@echo "[Makefile] Done."
 
 # Schemdraw figures referenced by the Sphinx sources.
 # Written to docs/_static/img/ (gitignored).
 diagrams:
-	python $(IMG_SCRIPT)
+	$(PYTHON) $(IMG_SCRIPT)
 
 # HTML docs. Pushes to main publish the same build via .github/workflows/docs.yml.
 doc: diagrams
-	python -m sphinx.cmd.build -b html docs docs/_build/html
+	$(PYTHON) -m sphinx.cmd.build -b html docs docs/_build/html
 
 serve:
-	python -m http.server --directory docs/_build/html
+	$(PYTHON) -m http.server --directory docs/_build/html
+
+# Model unit tests (no HDL simulator required).
+test:
+	$(PYTEST) scripts/models
 
 # ---------------------------------------------------------------------------
 # Cocotb + Verilator block-level tests via pytest. Examples:
@@ -100,7 +110,7 @@ uvm.sim: uvm.build
 
 # One build, then every plan testcase for its ``runs`` count.
 uvm.regress: uvm.build
-	uv run python scripts/uvm_regress.py
+	$(PYTHON) scripts/uvm_regress.py
 
 # Opens the dump left by the last uvm.sim run (dump.vcd in $(UVM_BUILD)).
 uvm.wave:
@@ -110,6 +120,7 @@ vivado.sim:
 	@echo "TODO: run UVM tests in Vivado"
 
 # Local publish of docs/_build/html to the gh-pages branch.
+# ghp-import is not a project dependency; install it separately if needed.
 deploy:
 	@ghp-import -m "Update documentation" -b gh-pages docs/_build/html --push --no-jekyll
 	@echo "[Makefile] Deployed to GitHub Pages. New site should be visible in a few minutes."
