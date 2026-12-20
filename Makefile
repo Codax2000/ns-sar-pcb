@@ -7,9 +7,6 @@
 
 IMG_SCRIPT   := ./scripts/diagrams.py
 HDL_SIM      := scripts/hdl_sim
-PYTEST       ?= pytest
-SPHINXBUILD  ?= sphinx-build
-PEAKRDL      ?= peakrdl
 WAVE         ?= gtkwave
 
 # RDL Source Specs
@@ -33,19 +30,19 @@ C_HEADER     := ./software/firmware/src/registers/chip_top_registers.h
 
 gen: clean
 	@mkdir -p $(DAC_RTL_DIR) $(ADC_RTL_DIR) $(dir $(UVM_PKG)) $(DOCS_IMG_DIR)
-	$(PEAKRDL) regblock $(UDP_SPEC) $(DAC_SPEC) \
+	peakrdl regblock $(UDP_SPEC) $(DAC_SPEC) \
 		-o $(DAC_RTL_DIR) \
 		--cpuif passthrough \
 		--module-name dac_regs_mod \
 		--hwif-report \
 		--rt-read-response
-	$(PEAKRDL) regblock $(UDP_SPEC) $(ADC_SPEC) \
+	peakrdl regblock $(UDP_SPEC) $(ADC_SPEC) \
 		-o $(ADC_RTL_DIR) \
 		--cpuif passthrough \
 		--module-name adc_regs_mod \
 		--hwif-report \
 		--rt-read-response
-	$(PEAKRDL) uvm $(UDP_SPEC) $(ADC_SPEC) $(DAC_SPEC) $(TOP_SPEC) \
+	peakrdl uvm $(UDP_SPEC) $(ADC_SPEC) $(DAC_SPEC) $(TOP_SPEC) \
 		-t chip_top \
 		-o $(UVM_PKG) \
 		--use-factory
@@ -59,14 +56,14 @@ diagrams:
 
 # HTML docs. Pushes to main publish the same build via .github/workflows/docs.yml.
 doc: diagrams
-	$(SPHINXBUILD) -b html docs docs/_build/html
+	sphinx-build -b html docs docs/_build/html
 
 serve:
 	python -m http.server --directory docs/_build/html
 
 # Model unit tests (no HDL simulator required).
 test:
-	$(PYTEST) scripts/models
+	pytest scripts/models
 
 # ---------------------------------------------------------------------------
 # Cocotb + Verilator block-level tests via pytest. Examples:
@@ -76,7 +73,7 @@ test:
 #   make spi.sim spi.wave -> run, then open dump.vcd in gtkwave
 # ---------------------------------------------------------------------------
 %.sim:
-	$(PYTEST) $(HDL_SIM)/test_cocotb.py -k "$*"
+	pytest $(HDL_SIM)/test_cocotb.py -k "$*"
 
 %.wave:
 	$(WAVE) $(HDL_SIM)/sim_build/$*/dump.vcd
