@@ -162,7 +162,6 @@ vivado.wave:
 	cd $(XSIM_BUILD) && $(XSIM) --gui uvm_tb_top_behav.wdb
 
 # Local publish of docs/_build/html to the gh-pages branch.
-# ghp-import is not a project dependency; install it separately if needed.
 deploy:
 	@ghp-import -m "Update documentation" -b gh-pages docs/_build/html --push --no-jekyll
 	@echo "[Makefile] Deployed to GitHub Pages. New site should be visible in a few minutes."
