@@ -19,7 +19,7 @@ The full documentation can be found on this project's website, on [GitHub Pages]
 | Action | Terminal Command | Behavior |
 | :--- | :--- | :--- |
 | Install Python deps | `uv sync --group dev` | Creates/updates the venv (Python 3.12) with project + pytest. |
-| Use the venv | activate `.venv`, or prefix commands with `uv run` | Makefile and scripts call `python` / `python -m` from `PATH`. Do not hardcode `.venv/bin/python` or `.venv/Scripts/python`. |
+| Use the venv | activate `.venv`, or prefix commands with `uv run` | Makefile and scripts call `python` and PATH tools (`peakrdl`, `pytest`, `sphinx-build`). Do not hardcode `.venv/bin/python` or `.venv/Scripts/python`. |
 | Check Verilator | `verilator --version` | Needs 5.036+ on `PATH` for cocotb and UVM batch sims. |
 
 ## Running a Vivado Simulation in GUI Mode
@@ -30,7 +30,7 @@ Open `hdl_design/hdl_design.xpr` in Vivado and click **Run Behavioral Simulation
 
 Run these from the repository root. Diagram PNGs land in `docs/_static/img/` (gitignored); `make doc` regenerates them before the Sphinx build.
 
-Activate the virtual environment first (`source .venv/bin/activate` on Linux, `.venv\Scripts\activate` on Windows), or prefix with `uv run` (for example `uv run make doc`). Makefile recipes invoke `python` and `python -m <module>` so they do not depend on console-script wrappers.
+Activate the virtual environment first (`source .venv/bin/activate` on Linux, `.venv\Scripts\activate` on Windows), or prefix with `uv run` (for example `uv run make doc`). Makefile recipes call `python` and PATH tools such as `peakrdl` and `sphinx-build`.
 
 | Action | Terminal Command | Behavior |
 | :--- | :--- | :--- |
@@ -45,9 +45,9 @@ Pushes to `main` that change the docs, Python scripts under `scripts/`, register
 
 | Action | Terminal Command | Behavior |
 | :--- | :--- | :--- |
-| Run all model tests | `make test` or `python -m pytest scripts/models` | Fixed-point, CORDIC, DAC, and SAR model tests. |
-| Run one file | `python -m pytest scripts/models/test_sinegen_dac.py` | Only that module. |
-| Run one test | `python -m pytest scripts/models/test_sinegen_dac.py::test_name` | Single pytest node. |
+| Run all model tests | `make test` or `pytest scripts/models` | Fixed-point, CORDIC, DAC, and SAR model tests. |
+| Run one file | `pytest scripts/models/test_sinegen_dac.py` | Only that module. |
+| Run one test | `pytest scripts/models/test_sinegen_dac.py::test_name` | Single pytest node. |
 | Run a model script | `python -m models.sinegen_dac` | Execute a model from the repo root after `uv sync`. |
 
 To add a model test, drop a `test_*.py` under `scripts/models` (that path is in `pyproject.toml` `testpaths`).
@@ -58,9 +58,9 @@ Pytest drives cocotb; each HDL toplevel is built once per session. Coroutines li
 
 | Action | Terminal Command | Behavior |
 | :--- | :--- | :--- |
-| Run all cocotb cases | `python -m pytest scripts/hdl_sim/test_cocotb.py` | Every parametrized case in `TESTCASES`. |
+| Run all cocotb cases | `pytest scripts/hdl_sim/test_cocotb.py` | Every parametrized case in `TESTCASES`. |
 | Run one toplevel | `make spi.sim` | All cases whose id contains `spi` (`-k spi`). Also `chip_top.sim`, `test_dac_top.sim`. |
-| Run one case | `python -m pytest scripts/hdl_sim/test_cocotb.py::test_cocotb[test_dac_top.test_frequency_sweep]` | Single parametrized node. |
+| Run one case | `pytest scripts/hdl_sim/test_cocotb.py::test_cocotb[test_dac_top.test_frequency_sweep]` | Single parametrized node. |
 | Open waves | `make spi.wave` | Opens `scripts/hdl_sim/sim_build/spi/dump.vcd` in gtkwave (`WAVE=…` to override). |
 | Sim then waves | `make spi.sim spi.wave` | Run the toplevel, then open its dump. |
 
