@@ -1,15 +1,15 @@
 # ---------------------------------------------------------------------------
 # Documentation and Register Generation
 # ---------------------------------------------------------------------------
-# Invoke Python as `$(PYTHON)` (default: `python` from PATH) and package
-# CLIs as `$(PYTHON) -m <module>`. That works with an activated venv and
-# with `uv run make <target>` on Linux and Windows, and it survives
-# relocated virtualenvs whose console-script shebangs are stale.
+# Call `python` and installed CLI tools by name from PATH. That works
+# with an activated virtualenv (`make <target>`) and with
+# `uv run make <target>` on Linux and Windows.
 
-PYTHON       ?= python
 IMG_SCRIPT   := ./scripts/diagrams.py
 HDL_SIM      := scripts/hdl_sim
-PYTEST       ?= $(PYTHON) -m pytest
+PYTEST       ?= pytest
+SPHINXBUILD  ?= sphinx-build
+PEAKRDL      ?= peakrdl
 WAVE         ?= gtkwave
 
 # RDL Source Specs
@@ -32,36 +32,36 @@ C_HEADER     := ./software/firmware/src/registers/chip_top_registers.h
 
 gen: clean
 	@mkdir -p $(DAC_RTL_DIR) $(ADC_RTL_DIR) $(dir $(UVM_PKG)) $(DOCS_IMG_DIR)
-	$(PYTHON) -m peakrdl regblock $(UDP_SPEC) $(DAC_SPEC) \
+	$(PEAKRDL) regblock $(UDP_SPEC) $(DAC_SPEC) \
 		-o $(DAC_RTL_DIR) \
 		--cpuif passthrough \
 		--module-name dac_regs_mod \
 		--hwif-report \
 		--rt-read-response
-	$(PYTHON) -m peakrdl regblock $(UDP_SPEC) $(ADC_SPEC) \
+	$(PEAKRDL) regblock $(UDP_SPEC) $(ADC_SPEC) \
 		-o $(ADC_RTL_DIR) \
 		--cpuif passthrough \
 		--module-name adc_regs_mod \
 		--hwif-report \
 		--rt-read-response
-	$(PYTHON) -m peakrdl uvm $(UDP_SPEC) $(ADC_SPEC) $(DAC_SPEC) $(TOP_SPEC) \
+	$(PEAKRDL) uvm $(UDP_SPEC) $(ADC_SPEC) $(DAC_SPEC) $(TOP_SPEC) \
 		-t chip_top \
 		-o $(UVM_PKG) \
 		--use-factory
-	@$(PYTHON) $(IMG_SCRIPT)
+	@python $(IMG_SCRIPT)
 	@echo "[Makefile] Done."
 
 # Schemdraw figures referenced by the Sphinx sources.
 # Written to docs/_static/img/ (gitignored).
 diagrams:
-	$(PYTHON) $(IMG_SCRIPT)
+	python $(IMG_SCRIPT)
 
 # HTML docs. Pushes to main publish the same build via .github/workflows/docs.yml.
 doc: diagrams
-	$(PYTHON) -m sphinx.cmd.build -b html docs docs/_build/html
+	$(SPHINXBUILD) -b html docs docs/_build/html
 
 serve:
-	$(PYTHON) -m http.server --directory docs/_build/html
+	python -m http.server --directory docs/_build/html
 
 # Model unit tests (no HDL simulator required).
 test:
@@ -110,7 +110,7 @@ uvm.sim: uvm.build
 
 # One build, then every plan testcase for its ``runs`` count.
 uvm.regress: uvm.build
-	$(PYTHON) scripts/uvm_regress.py
+	python scripts/uvm_regress.py
 
 # Opens the dump left by the last uvm.sim run (dump.vcd in $(UVM_BUILD)).
 uvm.wave:
